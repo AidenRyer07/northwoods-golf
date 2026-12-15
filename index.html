@@ -118,9 +118,9 @@ body.connected canvas {width:min(100vw,calc((100vh - 36px)*16/9))}
   const randomID = () => crypto.randomUUID().replaceAll("-","");
   const room = invite || "ng1-"+randomID();
   const home = location.href.split("#")[0];
-  const version = 1;
+  const version = 2;
   let peer, uplink, seat=0, phase="title", count=1, round=0, route=0;
-  let turn=null, stroke=null, timer, quitting=false, reconnecting=false;
+  let turn=null, stroke=null, timer, quitting=false, reconnecting=false, paused=false;
   const slots=[{pick:null}];
   const panel=el("party"),note=el("note"),action=el("action");
   function screen(title,text,button,run) {
@@ -134,12 +134,12 @@ body.connected canvas {width:min(100vw,calc((100vh - 36px)*16/9))}
     action.onclick=run||null;
   }
   function bar(text) {
-    panel.hidden=true;
+    if(!paused)panel.hidden=true;
     el("session").hidden=false;
     document.body.classList.add("connected");
     el("seat").textContent="P"+(seat+1)+(host?" · HOST":" · YOU");
     el("turn").textContent=text;
-    el("unity-canvas").focus();
+    if(!paused)el("unity-canvas").focus();
   }
   function send(conn,msg) {
     if(conn?.open)conn.send(msg);
@@ -191,6 +191,11 @@ body.connected canvas {width:min(100vw,calc((100vh - 36px)*16/9))}
   };
   function lobby(n,index) {
     count=n;seat=index;phase="lobby";
+    paused=false;
+    turn=stroke=null;
+    game("Hold","wait");
+    el("session").hidden=true;
+    document.body.classList.remove("connected");
     screen("Online party",host?(n===1?"Invite up to three friends.":n+" players connected. Choose your round."):
       "You’re P"+(index+1)+". Waiting for the host to start.",
       host?(n<2?"Waiting for a friend":"Choose golfers"):null,beginPicking);
@@ -209,22 +214,52 @@ body.connected canvas {width:min(100vw,calc((100vh - 36px)*16/9))}
     lobby(slots.length,0);
     slots.forEach((s,i)=>send(s.conn,{type:"lobby",count,seat:i}));
   }
-  function pickScreen(n,index,chosen){
+  function lineup(){
+    return {golfers:slots.map(s=>s.cursor),ready:slots.reduce((mask,s,i)=>s.pick===null?mask:mask|(1<<i),0)};
+  }
+  function pickStatus(data){
+    const total=data.golfers.filter((_,i)=>data.ready&(1<<i)).length;
+    bar((data.ready&(1<<seat)?"Ready · Enter to change":"Select your golfer")+" · "+total+"/"+count+" ready");
+  }
+  function pickScreen(n,index,data){
     phase="pick";count=n;seat=index;
-    game("Roster",{count,seat});
-    if(chosen)game("Hold","wait");
-    bar(chosen?"Ready · Waiting for other golfers":"Select your golfer");
+    game("Roster",{count,seat,...data});
+    pickStatus(data);
   }
   function beginPicking(){
     if(!host || count<2 || phase!=="lobby")return;
     round=el("length").selectedIndex;route=el("route").selectedIndex;
-    pickScreen(slots.length,0,false);
-    slots.forEach((s,i)=>send(s.conn,{type:"select",count,seat:i}));
+    slots.forEach((s,i)=>{s.pick=null;s.cursor=s.cursor??i});
+    const data=lineup();
+    pickScreen(slots.length,0,data);
+    slots.forEach((s,i)=>send(s.conn,{type:"select",count,seat:i,data}));
   }
-  function chosen(i,id) {
-    if(phase!=="pick" || !Number.isInteger(id) || id<0 || id>=21 || slots[i].pick!==null)return;
-    slots[i].pick=id;
+  function chosen(i,id,kind) {
+    if(phase!=="pick" || !Number.isInteger(id) || id<0 || id>=21)return;
+    const s=slots[i];
+    if(kind==="browse" && s.pick!==null)return;
+    s.cursor=id;
+    s.pick=kind==="pick"?id:null;
+    const data=lineup();
+    game("Picks",data);
+    pickStatus(data);
+    broadcast({type:"picks",data});
     tryStart();
+  }
+  function finish(data){
+    phase="finished";
+    if(!host)game("Turn",data);
+    bar("Final · "+data.result);
+  }
+  function continueParty(){
+    if(phase!=="finished")return;
+    if(!host){
+      screen("Round complete","Waiting for the host to return to the party.");
+      return;
+    }
+    // Keep the room and live connections, but free seats vacated at the card.
+    for(let i=slots.length-1;i>0;i--)if(!slots[i].conn?.open)slots.splice(i,1);
+    updateLobby();
   }
   function tryStart(){
     if(phase==="pick" && slots.every(s=>s.pick!==null) && !missing()){
@@ -257,18 +292,21 @@ body.connected canvas {width:min(100vw,calc((100vh - 36px)*16/9))}
   }
   function missing(){return slots.findIndex((s,i)=>i>0 && !s.conn?.open)>0}
   function pause(index){
+    paused=true;
     game("Hold","pause");
     screen("Round paused","P"+(index+1)+" can rejoin with the invite in their original tab. Keep this tab open.");
     el("invite").hidden=!host;
   }
   function resume(){
+    paused=false;
     game("Hold","resume");
     panel.hidden=true;
     el("unity-canvas").focus();
   }
   function disconnected(s,conn){
-    if(quitting || s.conn!==conn || phase==="finished")return;
+    if(quitting || s.conn!==conn)return;
     s.conn=null;
+    if(phase==="finished")return;
     const i=slots.indexOf(s);
     if(i<1)return;
     if(phase==="lobby"){slots.splice(i,1);updateLobby();return}
@@ -291,11 +329,11 @@ body.connected canvas {width:min(100vw,calc((100vh - 36px)*16/9))}
       conn.on("data",msg=>{
         if(s.conn!==conn || !msg)return;
         const i=slots.indexOf(s);
-        if(msg.type==="pick")chosen(i,msg.id);
+        if(["browse","pick","unpick"].includes(msg.type))chosen(i,msg.id,msg.type);
         if(msg.type==="strike")acceptShot(i,msg.hit);
       });
       if(phase==="lobby"){updateLobby();return}
-      send(conn,{type:"select",count,seat:slots.indexOf(s),chosen:s.pick!==null});
+      send(conn,{type:"select",count,seat:slots.indexOf(s),data:lineup()});
       if(turn)send(conn,{type:"turn",data:turn});
       if(stroke)send(conn,{type:"shot",hit:stroke});
       if(!missing()){resume();broadcast({type:"resume"});tryStart()}
@@ -316,13 +354,14 @@ body.connected canvas {width:min(100vw,calc((100vh - 36px)*16/9))}
     if(m.type==="lobby" || m.type==="select"){
       if(!Number.isInteger(m.count)||m.count<2||m.count>4||!Number.isInteger(m.seat)||m.seat<1||m.seat>=m.count)return;
       if(m.type==="lobby")lobby(m.count,m.seat);
-      else pickScreen(m.count,m.seat,m.chosen);
+      else pickScreen(m.count,m.seat,m.data);
     }
+    if(m.type==="picks" && phase==="pick"){game("Picks",m.data);pickStatus(m.data)}
     if(m.type==="turn" && m.data && Number.isInteger(m.data.turn))showTurn(m.data);
     if(m.type==="shot" && turn && m.hit?.turn===turn.turn)showShot(m.hit,true);
     if(m.type==="pause")pause(m.index);
     if(m.type==="resume")resume();
-    if(m.type==="finish"){phase="finished";bar("Final · "+m.result)}
+    if(m.type==="finish")finish(m.data);
   }
   function connect(){
     reconnecting=false;
@@ -339,7 +378,8 @@ body.connected canvas {width:min(100vw,calc((100vh - 36px)*16/9))}
     timer=setTimeout(lostHost,18000);
   }
   function lostHost(){
-    if(quitting || phase==="finished" || reconnecting)return;
+    if(quitting || reconnecting)return;
+    if(phase==="finished"){screen("Party ended","The host left the party.","Return to title",exit);return}
     reconnecting=true;
     clearTimeout(timer);
     game("Hold","pause");
@@ -376,10 +416,10 @@ body.connected canvas {width:min(100vw,calc((100vh - 36px)*16/9))}
   window.northwoodsParty=(kind,data)=>{
     if(kind==="open")start();
     if(kind==="leave")leave();
-    if(kind==="pick"){
-      bar("Ready · Waiting for other golfers");
-      if(host)chosen(0,Number(data));else send(uplink,{type:"pick",id:Number(data)});
+    if(["browse","pick","unpick"].includes(kind)){
+      if(host)chosen(0,Number(data),kind);else send(uplink,{type:kind,id:Number(data)});
     }
+    if(kind==="continue")continueParty();
     if(kind==="turn" && host){
       showTurn(JSON.parse(data));broadcast({type:"turn",data:turn});
     }
@@ -389,7 +429,8 @@ body.connected canvas {width:min(100vw,calc((100vh - 36px)*16/9))}
       else {showShot(hit,false);send(uplink,{type:"strike",hit})}
     }
     if(kind==="finish" && host){
-      phase="finished";bar("Final · "+data);broadcast({type:"finish",result:data});
+      const card=JSON.parse(data);
+      finish(card);broadcast({type:"finish",data:card});
     }
   };
   if(invite){
@@ -412,12 +453,12 @@ body.connected canvas {width:min(100vw,calc((100vh - 36px)*16/9))}
     }
     canvas.oncontextmenu = event => event.preventDefault();
     const loader = document.createElement("script");
-    loader.src = "Build/026fe1f774c880db978d90f36fd30cc2.loader.js";
+    loader.src = "Build/be95a9c0ec52d9dc682667cdad4c88e6.loader.js";
     loader.onerror = fail;
     loader.onload = async () => {
       try {
         const player = await createUnityInstance(canvas, {
-          ...{"dataUrl":"Build/83f3e6ee6a2cb1a891e99128964bf511.data.unityweb","frameworkUrl":"Build/05c4b51ac79564c3c764dabc61b13491.framework.js.unityweb","codeUrl":"Build/cbe9f1b8ff9f55442148ef3dd1e24ad3.wasm.unityweb"}, companyName:"Northwoods", productName:"Northwoods Golf",
+          ...{"dataUrl":"Build/d0393d7f4e99250715431aab9915f921.data.unityweb","frameworkUrl":"Build/05c4b51ac79564c3c764dabc61b13491.framework.js.unityweb","codeUrl":"Build/8e2b45174ac02d27159d7e172e0698e0.wasm.unityweb"}, companyName:"Northwoods", productName:"Northwoods Golf",
           productVersion:"1.0", streamingAssetsUrl:"StreamingAssets",
           matchWebGLToCanvasSize:false, autoSyncPersistentDataPath:true
         }, fraction => {
