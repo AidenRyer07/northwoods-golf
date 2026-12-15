@@ -24,6 +24,45 @@
     @media (orientation:portrait) and (pointer:coarse) {
       body:after {content:"Turn your phone sideways for a larger view";position:fixed;bottom:12%;color:#bfebd4;font-size:12px}
     }
+    [hidden] {display:none!important}
+#party {position:fixed;inset:0;z-index:2;display:flex;align-items:safe center;justify-content:center;background:#031918cd;overflow:auto;padding:12px}
+.lodge {margin:auto;width:min(460px,100%);padding:clamp(13px,4vw,26px);background:#09282a;border:3px solid #ffca5d;box-shadow:0 6px 0 #031519;line-height:1.35}
+.party-head,#rules,#invite,#seats,#session {display:flex;align-items:center;gap:10px}
+.party-head {border-bottom:2px solid #2e5149;padding-bottom:12px}
+h2 {font:italic 950 clamp(20px,5vw,28px)/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:-1px;margin:0 auto 0 0}
+#note {margin:15px 0;font-size:15px;color:#fff5dc}
+#party button,#session button,select,input {font:inherit;border:0;border-radius:0;padding:10px 12px;min-height:40px}
+#party button,#session button {text-transform:uppercase;white-space:nowrap}
+#party button:hover,#session button:hover {background:#fff5dc;color:#042c23}
+#party button:disabled {background:#2c514d;color:#b6d6c9;cursor:default}
+#party button:focus-visible,#session button:focus-visible,select:focus-visible,input:focus-visible {outline:2px solid white;outline-offset:2px}
+#party .subtle,#session button {background:#183e3e;color:#fff5dc}
+#party .subtle {font-size:25px;line-height:20px}
+#invite,#rules,#seats {margin-bottom:16px}
+input,select {color:#fff5dc;background:#143b3b;min-width:0;width:100%}
+#copy {background:#93ffc1}
+#rules label {color:#93ffc1;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+#rules label:last-child {flex:1;min-width:0}
+#rules select {display:block;margin-top:5px;font-size:14px}
+#seats {gap:6px}
+#seats span {flex:1;padding:9px 2px;text-align:center;border:2px dashed #40625a;color:#a6c8b9;font-size:12px}
+#seats .here {background:#064435;border:2px solid #83edb1;color:#a5ffd2}
+#action {width:100%;box-shadow:0 3px #bc7332}
+#privacy {display:block;margin-top:16px;color:#a6c8b9;line-height:1.4}
+#session {position:fixed;bottom:0;left:0;right:0;height:36px;background:#052b24;justify-content:center;padding:0 8px;font-size:clamp(11px,2.5vw,14px)}
+#seat {color:#93ffc1;white-space:nowrap}
+#turn {color:#ffcf67;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#session button {min-height:28px;padding:3px 10px;font-size:12px}
+body.connected {height:calc(100% - 36px)}
+body.connected canvas {width:min(100vw,calc((100vh - 36px)*16/9))}
+@media(max-height:490px){
+  .lodge {padding:12px 16px}
+  .party-head {padding-bottom:4px}
+  #invite,#rules,#seats {margin-bottom:8px}
+  #note,#privacy {margin:6px 0}
+  #seats span {padding:4px 0}
+}
+
   </style>
 </head>
 <body>
@@ -42,7 +81,323 @@
     <p id="status" role="status">Loading the course…</p>
     <button id="retry" hidden>Try again</button>
   </div>
+  <section id="party" hidden aria-label="Online party">
+    <div class="lodge">
+      <div class="party-head">
+        <svg viewBox="0 0 30 28" width="40" height="38" shape-rendering="crispEdges" aria-hidden="true">
+          <path fill="#93ffc1" d="M3 22h5v-2h14v2h5v3H3z"/>
+          <path fill="#fff5dc" d="M10 3h2v20h-2z"/>
+          <path fill="#ff804c" d="M12 3h9v2h5v2h3v2h-5v2h-5v1h-7z"/>
+          <path fill="#fff5dc" d="M19 16h4v4h-4z"/>
+        </svg>
+        <h2 id="heading">Online party</h2>
+        <button id="exit" class="subtle" aria-label="Return to title">×</button>
+      </div>
+      <p id="note" role="status"></p>
+      <div id="seats" hidden></div>
+      <div id="invite" hidden><input aria-label="Party link" readonly id="link"><button id="copy">Copy link</button></div>
+      <div id="rules" hidden>
+        <label>Holes<select id="length"><option>3</option><option>9</option><option>18</option></select></label>
+        <label>Course &amp; route<select id="route"></select></label>
+      </div>
+      <button id="action" hidden></button>
+      <small id="privacy">Direct connection between players. Share the link only with friends. Keep the host tab open.</small>
+    </div>
+  </section>
+  <aside id="session" hidden>
+    <strong id="seat"></strong><span id="turn" role="status"></span>
+    <button id="leave">Leave</button>
+  </aside>
   <script>
+    function setupParty(player) {
+  const el = id => document.getElementById(id);
+  const game = (method,data) => player.SendMessage("Swing Practice","Party"+method,
+    typeof data==="string"?data:JSON.stringify(data));
+  const invite = /^#party=(ng1-[a-f0-9]{32})$/.exec(location.hash)?.[1];
+  const host = !invite;
+  const randomID = () => crypto.randomUUID().replaceAll("-","");
+  const room = invite || "ng1-"+randomID();
+  const home = location.href.split("#")[0];
+  const version = 1;
+  let peer, uplink, seat=0, phase="title", count=1, round=0, route=0;
+  let turn=null, stroke=null, timer, quitting=false, reconnecting=false;
+  const slots=[{pick:null}];
+  const panel=el("party"),note=el("note"),action=el("action");
+  function screen(title,text,button,run) {
+    panel.hidden=false;
+    el("heading").textContent=title;
+    note.textContent=text;
+    for(const id of ["invite","rules","seats"]) el(id).hidden=true;
+    action.hidden=!button;
+    action.disabled=false;
+    action.textContent=button||"";
+    action.onclick=run||null;
+  }
+  function bar(text) {
+    panel.hidden=true;
+    el("session").hidden=false;
+    document.body.classList.add("connected");
+    el("seat").textContent="P"+(seat+1)+(host?" · HOST":" · YOU");
+    el("turn").textContent=text;
+    el("unity-canvas").focus();
+  }
+  function send(conn,msg) {
+    if(conn?.open)conn.send(msg);
+  }
+  function broadcast(msg,except=-1) {
+    slots.forEach((s,i)=>{if(i && i!==except)send(s.conn,msg)});
+  }
+  function exit() {
+    quitting=true;
+    clearTimeout(timer);
+    peer?.destroy();
+    history.replaceState(null,"",home);
+    location.reload();
+  }
+  function leave() {
+    if(phase==="round" || phase==="pick"){
+      if(!confirm(host?"End the party for everyone?":"Leaving pauses the round for everyone. To return, open the invite in this same tab. Leave?"))return;
+    }
+    exit();
+  }
+  el("leave").onclick=el("exit").onclick=leave;
+  function fault(text) {
+    if(quitting)return;
+    clearTimeout(timer);
+    game("Hold","pause");
+    screen("Party unavailable",text,"Return to title",exit);
+  }
+  function routes() {
+    const list=el("route");
+    list.replaceChildren();
+    const size=Number(el("length").value);
+    for(const [name,holes] of [["Elm Grove",18],["Loon Lake",9]]){
+      for(let i=0;i+size<=holes;i+=size)list.add(new Option(name+" · "+(i+1)+"–"+(i+size)));
+    }
+  }
+  el("length").onchange=routes;
+  routes();
+  el("link").value=home+"#party="+room;
+  el("link").onclick=()=>el("link").select();
+  el("copy").onclick=async()=>{
+    try {
+      await navigator.clipboard.writeText(el("link").value);
+      el("copy").textContent="Copied!";
+      setTimeout(()=>el("copy").textContent="Copy link",1800);
+    } catch {
+      el("link").select();
+      note.textContent="Copy the selected link and send it to your friends.";
+    }
+  };
+  function lobby(n,index) {
+    count=n;seat=index;phase="lobby";
+    screen("Online party",host?(n===1?"Invite up to three friends.":n+" players connected. Choose your round."):
+      "You’re P"+(index+1)+". Waiting for the host to start.",
+      host?(n<2?"Waiting for a friend":"Choose golfers"):null,beginPicking);
+    el("seats").hidden=false;
+    el("seats").replaceChildren();
+    for(let i=0;i<4;i++){
+      const item=document.createElement("span");
+      item.className=i<n?"here":"";
+      item.textContent=i>=n?"OPEN":("P"+(i+1)+(i===0?" HOST":i===index?" YOU":""));
+      el("seats").append(item);
+    }
+    action.disabled=n<2;
+    el("invite").hidden=el("rules").hidden=!host;
+  }
+  function updateLobby(){
+    lobby(slots.length,0);
+    slots.forEach((s,i)=>send(s.conn,{type:"lobby",count,seat:i}));
+  }
+  function pickScreen(n,index,chosen){
+    phase="pick";count=n;seat=index;
+    game("Roster",{count,seat});
+    if(chosen)game("Hold","wait");
+    bar(chosen?"Ready · Waiting for other golfers":"Select your golfer");
+  }
+  function beginPicking(){
+    if(!host || count<2 || phase!=="lobby")return;
+    round=el("length").selectedIndex;route=el("route").selectedIndex;
+    pickScreen(slots.length,0,false);
+    slots.forEach((s,i)=>send(s.conn,{type:"select",count,seat:i}));
+  }
+  function chosen(i,id) {
+    if(phase!=="pick" || !Number.isInteger(id) || id<0 || id>=21 || slots[i].pick!==null)return;
+    slots[i].pick=id;
+    tryStart();
+  }
+  function tryStart(){
+    if(phase==="pick" && slots.every(s=>s.pick!==null) && !missing()){
+      phase="round";
+      game("Start",{round,route,golfers:slots.map(s=>s.pick)});
+    }
+  }
+  function showTurn(t) {
+    phase="round";turn=t;stroke=null;
+    if(!host)game("Turn",t);
+    bar((seat===t.active?"Your turn":"P"+(t.active+1)+" to play")+" · "+t.golfer+" · Hole "+(t.hole+1));
+  }
+  function showShot(hit,play) {
+    stroke=hit;
+    if(play)game("Strike",hit);
+    bar("P"+(turn.active+1)+" · "+turn.golfer+" · Shot in play");
+  }
+  // One legal shot per host turn. A guest cannot pick a different seat,
+  // set a score, select another player's lie, or send arbitrary Unity calls.
+  function acceptShot(i,hit){
+    if(phase!=="round" || !turn || i!==turn.active || stroke || !hit || hit.turn!==turn.turn)return;
+    const kinds=[[0,4],[0,4],[0,4],[0,1,4],[0,1,4],[0,1,4],[0,1,3],[0,1,3],[0,1,3],[0,2,3],[0,2,3],[0,2,5],[0,5,2,3],[0]];
+    const {club,kind,power,aim,error,contact}=hit;
+    if(!Number.isInteger(club) || !kinds[club]?.includes(kind) || !contact ||
+       ![power,aim,error,contact.x,contact.y].every(Number.isFinite) || power<=0 || power>1 ||
+       Math.abs(aim)>40 || Math.abs(error)>1 || Math.hypot(contact.x,contact.y)>1.001)return;
+    const safe={turn:turn.turn,club,kind,power,aim,error,contact:{x:contact.x,y:contact.y}};
+    showShot(safe,i!==0);
+    broadcast({type:"shot",hit:safe},i);
+  }
+  function missing(){return slots.findIndex((s,i)=>i>0 && !s.conn?.open)>0}
+  function pause(index){
+    game("Hold","pause");
+    screen("Round paused","P"+(index+1)+" can rejoin with the invite in their original tab. Keep this tab open.");
+    el("invite").hidden=!host;
+  }
+  function resume(){
+    game("Hold","resume");
+    panel.hidden=true;
+    el("unity-canvas").focus();
+  }
+  function disconnected(s,conn){
+    if(quitting || s.conn!==conn || phase==="finished")return;
+    s.conn=null;
+    const i=slots.indexOf(s);
+    if(i<1)return;
+    if(phase==="lobby"){slots.splice(i,1);updateLobby();return}
+    pause(i);broadcast({type:"pause",index:i});
+  }
+  function incoming(conn) {
+    if(!host){conn.close();return}
+    conn.on("open",()=>{
+      const token=conn.metadata?.token;
+      let s=slots.find(p=>p.token===token);
+      if(typeof token!=="string" || !/^[a-f0-9]{32}$/.test(token) || conn.metadata?.version!==version || phase==="finished" ||
+        (s ? s.conn?.open : phase!=="lobby" || slots.length>=4)){
+        send(conn,{type:"reject"});
+        setTimeout(()=>conn.close(),600);return;
+      }
+      if(!s){s={token,pick:null};slots.push(s)}
+      s.conn=conn;
+      conn.on("close",()=>disconnected(s,conn));
+      conn.on("error",()=>disconnected(s,conn));
+      conn.on("data",msg=>{
+        if(s.conn!==conn || !msg)return;
+        const i=slots.indexOf(s);
+        if(msg.type==="pick")chosen(i,msg.id);
+        if(msg.type==="strike")acceptShot(i,msg.hit);
+      });
+      if(phase==="lobby"){updateLobby();return}
+      send(conn,{type:"select",count,seat:slots.indexOf(s),chosen:s.pick!==null});
+      if(turn)send(conn,{type:"turn",data:turn});
+      if(stroke)send(conn,{type:"shot",hit:stroke});
+      if(!missing()){resume();broadcast({type:"resume"});tryStart()}
+      else {
+        const index=slots.findIndex((p,i)=>i && !p.conn?.open);
+        pause(index);broadcast({type:"pause",index});
+      }
+    });
+  }
+  function guestMessage(m) {
+    if(!m || typeof m!=="object")return;
+    clearTimeout(timer);
+    if(m.type==="reject"){
+      quitting=true;
+      screen("Party closed","This party is full or has already started.","Return to title",exit);
+      return;
+    }
+    if(m.type==="lobby" || m.type==="select"){
+      if(!Number.isInteger(m.count)||m.count<2||m.count>4||!Number.isInteger(m.seat)||m.seat<1||m.seat>=m.count)return;
+      if(m.type==="lobby")lobby(m.count,m.seat);
+      else pickScreen(m.count,m.seat,m.chosen);
+    }
+    if(m.type==="turn" && m.data && Number.isInteger(m.data.turn))showTurn(m.data);
+    if(m.type==="shot" && turn && m.hit?.turn===turn.turn)showShot(m.hit,true);
+    if(m.type==="pause")pause(m.index);
+    if(m.type==="resume")resume();
+    if(m.type==="finish"){phase="finished";bar("Final · "+m.result)}
+  }
+  function connect(){
+    reconnecting=false;
+    screen("Join party","Connecting to the host…");
+    const key="northwoods-"+room;
+    const token=sessionStorage.getItem(key)||randomID();
+    sessionStorage.setItem(key,token);
+    const conn=peer.connect(room,{reliable:true,serialization:"json",metadata:{token,version}});
+    uplink=conn;
+    conn.on("data",m=>{if(conn===uplink)guestMessage(m)});
+    conn.on("close",()=>{if(conn===uplink)lostHost()});
+    conn.on("error",()=>{if(conn===uplink)lostHost()});
+    clearTimeout(timer);
+    timer=setTimeout(lostHost,18000);
+  }
+  function lostHost(){
+    if(quitting || phase==="finished" || reconnecting)return;
+    reconnecting=true;
+    clearTimeout(timer);
+    game("Hold","pause");
+    screen("Host unavailable","Ask the host to keep the game open. If the round is still running, reconnect from this tab.",
+      "Reconnect",()=>{if(peer?.open)connect();else location.reload()});
+  }
+  async function start(){
+    screen(host?"Online party":"Join party","Connecting…");
+    timer=setTimeout(()=>fault("Connection timed out. Check your network and try again."),20000);
+    try {
+      if(!window.Peer)await new Promise((resolve,reject)=>{
+        const script=document.createElement("script");
+        script.src="peerjs-1.5.5.min.js";
+        script.onload=resolve;script.onerror=reject;
+        document.head.append(script);
+      });
+      peer=host?new Peer(room):new Peer();
+      peer.on("open",()=>{
+        clearTimeout(timer);
+        if(phase!=="title")return;
+        if(host)updateLobby();else connect();
+      });
+      peer.on("connection",incoming);
+      peer.on("disconnected",()=>{
+        if(!quitting && !peer.destroyed)setTimeout(()=>{if(peer.disconnected&&!peer.destroyed)peer.reconnect()},1500);
+      });
+      peer.on("error",err=>{
+        console.warn("Party connection",err.type);
+        if(!host && !uplink?.open)lostHost();
+        else if(phase==="title" || phase==="lobby")fault("Can’t reach the party service. Try again in a moment.");
+      });
+    } catch {fault("Connection failed. Reload the game and try again.")}
+  }
+  window.northwoodsParty=(kind,data)=>{
+    if(kind==="open")start();
+    if(kind==="leave")leave();
+    if(kind==="pick"){
+      bar("Ready · Waiting for other golfers");
+      if(host)chosen(0,Number(data));else send(uplink,{type:"pick",id:Number(data)});
+    }
+    if(kind==="turn" && host){
+      showTurn(JSON.parse(data));broadcast({type:"turn",data:turn});
+    }
+    if(kind==="strike"){
+      const hit=JSON.parse(data);
+      if(host)acceptShot(0,hit);
+      else {showShot(hit,false);send(uplink,{type:"strike",hit})}
+    }
+    if(kind==="finish" && host){
+      phase="finished";bar("Final · "+data);broadcast({type:"finish",result:data});
+    }
+  };
+  if(invite){
+    game("Hold","wait");
+    screen("Join party","You’ve been invited to a round of Northwoods Golf.","Join game",start);
+  }
+}
+
     const canvas = document.getElementById("unity-canvas");
     const loading = document.getElementById("loading");
     const progress = document.getElementById("fill");
@@ -57,12 +412,12 @@
     }
     canvas.oncontextmenu = event => event.preventDefault();
     const loader = document.createElement("script");
-    loader.src = "Build/e37572ce448ae5d09f38f8725e8378c6.loader.js";
+    loader.src = "Build/026fe1f774c880db978d90f36fd30cc2.loader.js";
     loader.onerror = fail;
     loader.onload = async () => {
       try {
-        await createUnityInstance(canvas, {
-          ...{"dataUrl":"Build/f58ce09fd7e2934f164ae909fd98d1d9.data.unityweb","frameworkUrl":"Build/8eb931d8c3a04013a4c8e99483a92bc6.framework.js.unityweb","codeUrl":"Build/f360337a57866beb23d7e80a5be4e290.wasm.unityweb"}, companyName:"Northwoods", productName:"Northwoods Golf",
+        const player = await createUnityInstance(canvas, {
+          ...{"dataUrl":"Build/83f3e6ee6a2cb1a891e99128964bf511.data.unityweb","frameworkUrl":"Build/05c4b51ac79564c3c764dabc61b13491.framework.js.unityweb","codeUrl":"Build/cbe9f1b8ff9f55442148ef3dd1e24ad3.wasm.unityweb"}, companyName:"Northwoods", productName:"Northwoods Golf",
           productVersion:"1.0", streamingAssetsUrl:"StreamingAssets",
           matchWebGLToCanvasSize:false, autoSyncPersistentDataPath:true
         }, fraction => {
@@ -71,6 +426,7 @@
         });
         loading.hidden = true;
         canvas.focus();
+        setupParty(player);
       } catch (error) { fail(error); }
     };
     document.body.appendChild(loader);
