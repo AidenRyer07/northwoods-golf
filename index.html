@@ -118,7 +118,8 @@ body.connected canvas {width:min(100vw,calc((100vh - 36px)*16/9))}
   const randomID = () => crypto.randomUUID().replaceAll("-","");
   const room = invite || "ng1-"+randomID();
   const home = location.href.split("#")[0];
-  const version = 2;
+  const version = 3;
+  const taps=[];
   let peer, uplink, seat=0, phase="title", count=1, round=0, route=0;
   let turn=null, stroke=null, timer, quitting=false, reconnecting=false, paused=false;
   const slots=[{pick:null}];
@@ -269,6 +270,7 @@ body.connected canvas {width:min(100vw,calc((100vh - 36px)*16/9))}
   }
   function showTurn(t) {
     phase="round";turn=t;stroke=null;
+    taps.length=0;
     if(!host)game("Turn",t);
     bar((seat===t.active?"Your turn":"P"+(t.active+1)+" to play")+" · "+t.golfer+" · Hole "+(t.hole+1));
   }
@@ -276,6 +278,20 @@ body.connected canvas {width:min(100vw,calc((100vh - 36px)*16/9))}
     stroke=hit;
     if(play)game("Strike",hit);
     bar("P"+(turn.active+1)+" · "+turn.golfer+" · Shot in play");
+  }
+  // Only relay individual presses from the golfer playing this shot. Unity
+  // applies them at flight ticks and enforces the selected golfer's cap.
+  function acceptSpin(i,input){
+    if(phase!=="round" || !stroke || !input || i!==turn.active ||
+       input.turn!==turn.turn || stroke.club===13 || taps.length>=96)return;
+    const {tick,x,y}=input;
+    if(![tick,x,y].every(Number.isInteger) || tick<0 || tick>=1350 ||
+       (taps.length && tick<=taps[taps.length-1].tick) ||
+       Math.abs(x)>1 || Math.abs(y)>1 || (!x&&!y))return;
+    const tap={turn:turn.turn,tick,x,y};
+    taps.push(tap);
+    if(i!==0)game("Spin",tap);
+    broadcast({type:"spin",tap},i);
   }
   // One legal shot per host turn. A guest cannot pick a different seat,
   // set a score, select another player's lie, or send arbitrary Unity calls.
@@ -331,11 +347,13 @@ body.connected canvas {width:min(100vw,calc((100vh - 36px)*16/9))}
         const i=slots.indexOf(s);
         if(["browse","pick","unpick"].includes(msg.type))chosen(i,msg.id,msg.type);
         if(msg.type==="strike")acceptShot(i,msg.hit);
+        if(msg.type==="spin")acceptSpin(i,msg.tap);
       });
       if(phase==="lobby"){updateLobby();return}
       send(conn,{type:"select",count,seat:slots.indexOf(s),data:lineup()});
       if(turn)send(conn,{type:"turn",data:turn});
       if(stroke)send(conn,{type:"shot",hit:stroke});
+      if(stroke)for(const tap of taps)send(conn,{type:"spin",tap});
       if(!missing()){resume();broadcast({type:"resume"});tryStart()}
       else {
         const index=slots.findIndex((p,i)=>i && !p.conn?.open);
@@ -359,6 +377,7 @@ body.connected canvas {width:min(100vw,calc((100vh - 36px)*16/9))}
     if(m.type==="picks" && phase==="pick"){game("Picks",m.data);pickStatus(m.data)}
     if(m.type==="turn" && m.data && Number.isInteger(m.data.turn))showTurn(m.data);
     if(m.type==="shot" && turn && m.hit?.turn===turn.turn)showShot(m.hit,true);
+    if(m.type==="spin" && stroke && m.tap?.turn===turn.turn)game("Spin",m.tap);
     if(m.type==="pause")pause(m.index);
     if(m.type==="resume")resume();
     if(m.type==="finish")finish(m.data);
@@ -428,6 +447,11 @@ body.connected canvas {width:min(100vw,calc((100vh - 36px)*16/9))}
       if(host)acceptShot(0,hit);
       else {showShot(hit,false);send(uplink,{type:"strike",hit})}
     }
+    if(kind==="spin"){
+      const tap=JSON.parse(data);
+      if(host)acceptSpin(0,tap);
+      else send(uplink,{type:"spin",tap});
+    }
     if(kind==="finish" && host){
       const card=JSON.parse(data);
       finish(card);broadcast({type:"finish",data:card});
@@ -453,12 +477,12 @@ body.connected canvas {width:min(100vw,calc((100vh - 36px)*16/9))}
     }
     canvas.oncontextmenu = event => event.preventDefault();
     const loader = document.createElement("script");
-    loader.src = "Build/be95a9c0ec52d9dc682667cdad4c88e6.loader.js";
+    loader.src = "Build/a15ad6cf1015e3bfbffd32d214071996.loader.js";
     loader.onerror = fail;
     loader.onload = async () => {
       try {
         const player = await createUnityInstance(canvas, {
-          ...{"dataUrl":"Build/d0393d7f4e99250715431aab9915f921.data.unityweb","frameworkUrl":"Build/05c4b51ac79564c3c764dabc61b13491.framework.js.unityweb","codeUrl":"Build/8e2b45174ac02d27159d7e172e0698e0.wasm.unityweb"}, companyName:"Northwoods", productName:"Northwoods Golf",
+          ...{"dataUrl":"Build/cc0c74b84d4e0910b79a188e2e789bf6.data.unityweb","frameworkUrl":"Build/c0d74a5672701590d87d1b76d2c4535e.framework.js.unityweb","codeUrl":"Build/ed0036b66f2391a6da2612b679a19354.wasm.unityweb"}, companyName:"Northwoods", productName:"Northwoods Golf",
           productVersion:"1.0", streamingAssetsUrl:"StreamingAssets",
           matchWebGLToCanvasSize:false, autoSyncPersistentDataPath:true
         }, fraction => {
