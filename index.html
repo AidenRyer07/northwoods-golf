@@ -205,7 +205,8 @@ body.connected canvas {width:min(100vw,calc((100vh - 36px)*16/9))}
   const randomID = () => crypto.randomUUID().replaceAll("-","");
   const room = invite || "ng1-"+randomID();
   const home = location.href.split("#")[0];
-  const version = 4;
+  // Changing the playable terrain changes where the same shot settles.
+  const version = 5;
   const taps=[];
   let peer, uplink, seat=0, phase="title", count=1, round=0, course=0, first=0;
   let turn=null, stroke=null, timer, quitting=false, reconnecting=false, paused=false;
@@ -431,7 +432,7 @@ body.connected canvas {width:min(100vw,calc((100vh - 36px)*16/9))}
       let s=slots.find(p=>p.token===token);
       if(typeof token!=="string" || !/^[a-f0-9]{32}$/.test(token) || conn.metadata?.version!==version || phase==="finished" ||
         (s ? s.conn?.open : phase!=="lobby" || slots.length>=4)){
-        send(conn,{type:"reject"});
+        send(conn,{type:"reject",outdated:conn.metadata?.version!==version});
         setTimeout(()=>conn.close(),600);return;
       }
       if(!s){s={token,pick:null};slots.push(s)}
@@ -462,7 +463,8 @@ body.connected canvas {width:min(100vw,calc((100vh - 36px)*16/9))}
     clearTimeout(timer);
     if(m.type==="reject"){
       quitting=true;
-      screen("Party closed","This party is full or has already started.","Return to title",exit);
+      if(m.outdated)screen("Update needed","Both players should reload the game and open a new party.","Return to title",exit);
+      else screen("Party closed","This party is full or has already started.","Return to title",exit);
       return;
     }
     if(m.type==="lobby" || m.type==="select"){
@@ -573,12 +575,12 @@ body.connected canvas {width:min(100vw,calc((100vh - 36px)*16/9))}
     }
     canvas.oncontextmenu = event => event.preventDefault();
     const loader = document.createElement("script");
-    loader.src = "Build/d5670ed4238a6fda5c0481eccc2b3f8a.loader.js";
+    loader.src = "Build/a2a2e953fdff03e66c68706122da73a8.loader.js";
     loader.onerror = fail;
     loader.onload = async () => {
       try {
         const player = await createUnityInstance(canvas, {
-          ...{"dataUrl":"Build/a3bb511154fd112df1f1eeb9303d61a3.data.unityweb","frameworkUrl":"Build/5310a15a371deaf6a7e75200e6c57683.framework.js.unityweb","codeUrl":"Build/528f4d14776a361331d57428b5703f86.wasm.unityweb"}, companyName:"Northwoods", productName:"Northwoods Golf",
+          ...{"dataUrl":"Build/1ff6ab4061efc53f097967f2f81e8bb2.data.unityweb","frameworkUrl":"Build/5310a15a371deaf6a7e75200e6c57683.framework.js.unityweb","codeUrl":"Build/1c6a4189068c936fbda64d00e5b459f1.wasm.unityweb"}, companyName:"Northwoods", productName:"Northwoods Golf",
           productVersion:"1.0", streamingAssetsUrl:"StreamingAssets",
           matchWebGLToCanvasSize:false, autoSyncPersistentDataPath:true
         }, fraction => {
