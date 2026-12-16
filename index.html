@@ -575,12 +575,12 @@ body.connected canvas {width:min(100vw,calc((100vh - 36px)*16/9))}
     }
     canvas.oncontextmenu = event => event.preventDefault();
     const loader = document.createElement("script");
-    loader.src = "Build/ee23b102d8edfffd348d0a6b3f674319.loader.js";
+    loader.src = "Build/547834420935f322d497141f2031453b.loader.js";
     loader.onerror = fail;
     loader.onload = async () => {
       try {
         const player = await createUnityInstance(canvas, {
-          ...{"dataUrl":"Build/37057bcf525b7023d672a92a0fc911fd.data.unityweb","frameworkUrl":"Build/5310a15a371deaf6a7e75200e6c57683.framework.js.unityweb","codeUrl":"Build/2114ac7156ae3ad40d6a83c2a48e163e.wasm.unityweb"}, companyName:"Northwoods", productName:"Northwoods Golf",
+          ...{"dataUrl":"Build/a5384105a707c0f3f83ac2aee69cfa2f.data.unityweb","frameworkUrl":"Build/5310a15a371deaf6a7e75200e6c57683.framework.js.unityweb","codeUrl":"Build/afc1ae646c784d4dbbd881c00facbe77.wasm.unityweb"}, companyName:"Northwoods", productName:"Northwoods Golf",
           productVersion:"1.0", streamingAssetsUrl:"StreamingAssets",
           matchWebGLToCanvasSize:false, autoSyncPersistentDataPath:true
         }, fraction => {
