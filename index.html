@@ -301,8 +301,8 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
 #signs,#swipe {display:none}
 .touch #controls.course {
   display:block;position:relative;overflow:hidden;padding:0;isolation:isolate;
-  --dock:0px;--pad:clamp(4px,1.25cqh,10px);--button:clamp(44px,13cqh,60px);
-  --key-width:clamp(70px,10cqw,108px);--between:4px;
+  --dock:0px;--pad:clamp(4px,1.25cqh,10px);--button:clamp(44px,11.5cqh,54px);
+  --key-width:clamp(68px,9.3cqw,96px);--between:4px;
 }
 .course #brand {display:none!important}
 .course #stage {position:absolute;inset:0 0 var(--dock);overflow:hidden;display:block}
@@ -358,7 +358,6 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
 #spinDial i {display:grid;width:100%;height:100%;place-items:center}
 #spinDial i:after {content:"";width:6px;height:6px;background:#ff5b3e;border:1px solid #a21b12}
 #spinDial.charged {outline:3px solid var(--gold);filter:sepia(.7) saturate(3)}
-.touch #controls.course[data-panel=spin] #readout {padding-left:46px;min-height:46px}
 .course[data-panel=spin] #swipe {display:block;position:absolute;inset:0;touch-action:none}
 #trail {position:absolute;height:6px;background:linear-gradient(to right,transparent,var(--mint));box-shadow:0 2px #03292388;transform-origin:0 50%;pointer-events:none}
 #trail:after {content:"";position:absolute;right:-8px;top:-7px;border-left:14px solid var(--cream);border-block:10px solid transparent}
@@ -406,8 +405,8 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
 }
 @container game (max-aspect-ratio: 1/1){
   .touch #controls.course {
-    --pad:clamp(4px,1.5cqw,10px);--button:clamp(46px,8.3cqh,84px);
-    --status:max(clamp(46px,7.6cqh,76px),calc(100cqh - 146cqw - 2 * var(--button) - 2 * var(--between) - var(--pad)));
+    --pad:clamp(4px,1.5cqw,10px);--button:clamp(44px,7.4cqh,76px);
+    --status:max(clamp(42px,6.1cqh,62px),calc(100cqh - 150cqw - 2 * var(--button) - 2 * var(--between) - var(--pad)));
     --dock:calc(2 * var(--button) + 2 * var(--between) + var(--pad) + var(--status));
     --gap:var(--between);background:#052326
   }
@@ -437,18 +436,13 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
   .touch #controls.course:is([data-panel=power],[data-panel=timing]) #right button {pointer-events:auto}
   .touch #controls.course:is([data-panel=power],[data-panel=timing]) #detail {font-size:1.7em}
   .touch #controls.course #gauge {width:92%;height:clamp(16px,3cqh,29px)}
-  .touch #controls.course[data-panel=spin] .rail {grid-template-columns:1fr 1fr;width:calc(50% - var(--pad) - 2px);bottom:var(--pad)}
-  .touch #controls.course[data-panel=spin] #left {bottom:var(--pad)}
-  .touch #controls.course[data-panel=spin] #right {left:auto}
-  .touch #controls.course:is([data-panel=spin],[data-panel=swing],[data-panel=watch],[data-panel=follow]) #readout {
+  .touch #controls.course:is([data-panel=swing],[data-panel=watch]) #readout {
     height:calc(var(--status) + var(--button));bottom:calc(var(--pad) + var(--button) + var(--between))
   }
-  .touch #controls.course[data-panel=spin] #spinDial {left:10%;width:44px;height:44px}
   .course #signs {font-size:clamp(12px,3.3cqw,19px)}
   .touch #controls.course[data-panel=ready] #left:has(:only-child) {grid-template-columns:100%}
   .touch #controls.course[data-panel=ready] #left:has(:nth-child(2):last-child) {grid-template-columns:1fr 1fr}
   .touch #controls.course[data-panel=ready] #left button {max-width:none}
-  .touch #controls.course[data-panel=spin] #readout {padding-left:12px}
   #controls.course #spinDial i:after {width:9px;height:9px}
   #signs>div {padding:5px 6px;gap:4px}
   #signs #holeSign {gap:2px;padding-right:6px}
@@ -461,6 +455,31 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
   #signs #shotNo {max-width:86px;font-size:10px;white-space:nowrap}
   #pinYards {font-size:1em}
   #signs>div {padding-inline:4px}
+}
+
+/* In flight the entire field accepts swipes, including under the HUD.
+   Keep the same view for the first bounce, the roll and the cup camera. */
+.touch #controls.course.tracking {--dock:0px}
+.touch #controls.course.tracking .rail {display:none}
+.touch #controls.course.tracking #readout {
+  left:var(--pad);bottom:var(--pad);transform:none;
+  width:auto;height:auto;min-height:38px;padding:6px 10px;gap:2px;
+  background:#032923dc;clip-path:var(--cut);border:0;
+  font-size:clamp(11px,1.55cqw,15px);text-align:left;align-items:flex-start
+}
+.touch #controls.course.tracking[data-panel=spin] #readout {padding-left:46px;min-height:45px}
+.touch #controls.course.tracking #signs {font-size:clamp(11px,1.7cqw,16px)}
+.course.tracking #signs>div {min-height:26px}
+.course.tracking #holeNo {padding-block:6px}
+.course.tracking #holeName {display:none}
+.course.tracking #shotNo {white-space:nowrap;font-size:.88em}
+@container game (max-aspect-ratio: 1/1){
+  .touch #controls.course.tracking #readout {font-size:clamp(12px,3.1cqw,16px)}
+  .touch #controls.course.tracking #signs {font-size:clamp(12px,3.1cqw,16px)}
+}
+@container game (max-width:359px){
+  .course.tracking #holeSign div {display:none}
+  .course.tracking #signs #holeSign {padding:0;background:transparent}
 }
 
   </style>
@@ -993,7 +1012,7 @@ function setupTouch(player) {
             b.setPointerCapture(e.pointerId);
             const phase=state[0];
             press(key);
-            if(!hold || phase==="spin")return;
+            if(!hold)return;
             function step(){
               if(!b.isConnected || state[0]!==phase || !b.hasPointerCapture(e.pointerId))return;
               press(key);
@@ -1055,7 +1074,7 @@ function setupTouch(player) {
         break;
       case "spin":
         context="In flight";detail="Swipe to spin";
-        left=[["left","Spin <"],["right","Spin >"]];right=[["up","Topspin"],["down","Backspin"]];break;
+        break;
       case "continue":
         context=yes(local)?"P"+active:"Northwoods Golf";detail="Continue";
         left=[full];right=[["go","Continue"]];break;
@@ -1100,19 +1119,22 @@ function setupCourseView(controls,send) {
   const swipe=el("swipe"), trail=el("trail"), dial=el("spinDial");
   const put=(id,text)=>{if(el(id).textContent!==text)el(id).textContent=text};
   let onCourse=false,panel="",state=[],frame="",values=[];
+  let tracking=false;
   function fit(){
     if(!onCourse)return;
     const w=stage.clientWidth,h=stage.clientHeight;
     if(!w || !h)return;
     // Preserve the head, club, ball and swing arc even in very tall or
     // panoramic windows. Shift the address view slightly toward the player.
-    const scale=Math.min(Math.max(w/480,h/270),w/184,h/178);
+    // When the ball takes over the frame, the golfer and meter no longer
+    // constrain the crop. Unity also uses this rectangle for its chase and cup shots.
+    const scale=Math.min(Math.max(w/480,h/270),w/(tracking?100:180),h/(tracking?126:178));
     const width=Math.min(480,Math.round(w/scale)),height=Math.min(270,Math.round(h/scale));
-    const follow=["spin","follow"].includes(panel);
+    const follow=tracking;
     const x=Math.round((480-width)/2-(follow?0:Math.min(20,(480-width)/8)));
-    const y=Math.round((270-height)*.52);
+    const y=Math.round((270-height)*(tracking ? .42 : .52));
     const gutter=Math.floor((w-480*scale)/2);
-    controls.classList.toggle("wide",gutter>=82);
+    controls.classList.toggle("wide",!tracking && gutter>=82);
     controls.style.setProperty("--gutter",Math.max(0,gutter)+"px");
     const next=["frame",x,y,width,height].join(":");
     if(frame!==next){frame=next;send(next)}
@@ -1123,6 +1145,12 @@ function setupCourseView(controls,send) {
   }
   new ResizeObserver(fit).observe(stage);
 
+  function setTracking(follow){
+    if(tracking===follow)return;
+    tracking=follow;
+    controls.classList.toggle("tracking",tracking);
+    if(onCourse)fit();
+  }
   function render(){
     if(!onCourse || !values.length)return;
     const [name,par,shot,score,wind,heading,distance,travel,status,sx,sy,limit,slope,lie]=values;
@@ -1215,6 +1243,7 @@ function setupCourseView(controls,send) {
       state=data;panel=mode;
       onCourse=data[14]==="True";
       controls.classList.toggle("course",onCourse);
+      setTracking(onCourse && (panel==="spin" || panel==="follow" || (panel==="watch" && values[14]==="True")));
       dial.hidden=!onCourse || panel!=="spin";
       if(dial.hidden)cancel();
       if(!onCourse){
@@ -1227,7 +1256,11 @@ function setupCourseView(controls,send) {
       }
       fit();render();
     },
-    update(data){values=data.split("|");render()}
+    update(data){
+      values=data.split("|");
+      if(panel==="watch")setTracking(onCourse && values[14]==="True");
+      render();
+    }
   };
 }
 
@@ -1246,12 +1279,12 @@ function setupCourseView(controls,send) {
     fitWindow();
     canvas.oncontextmenu = event => event.preventDefault();
     const loader = document.createElement("script");
-    loader.src = "Build/e4c13f7ce745ad0fc45877416d1e86c5.loader.js";
+    loader.src = "Build/bf862311fa5d289026f26274f0918b86.loader.js";
     loader.onerror = fail;
     loader.onload = async () => {
       try {
         const player = await createUnityInstance(canvas, {
-          ...{"dataUrl":"Build/936edd50d2f6fc72bae35b81642002d9.data.unityweb","frameworkUrl":"Build/995eb372ef34854e5a6721ff00e064b2.framework.js.unityweb","codeUrl":"Build/04e8dee2d2270dfaa367a45c14cebc29.wasm.unityweb"}, companyName:"Northwoods", productName:"Northwoods Golf",
+          ...{"dataUrl":"Build/dbf851ce916ee0078088d3693d8cff0f.data.unityweb","frameworkUrl":"Build/08317366509e4190c88e07bea1b5120e.framework.js.unityweb","codeUrl":"Build/99461f66acdffc9a443445f88cfdbe14.wasm.unityweb"}, companyName:"Northwoods", productName:"Northwoods Golf",
           productVersion:"1.0", streamingAssetsUrl:"StreamingAssets",
           matchWebGLToCanvasSize:false, autoSyncPersistentDataPath:true
         }, fraction => {
