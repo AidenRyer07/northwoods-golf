@@ -2123,12 +2123,12 @@ function setupLeaderboard(player){
     fitWindow();
     canvas.oncontextmenu = event => event.preventDefault();
     const loader = document.createElement("script");
-    loader.src = "Build/b1c122d58f5f091c11de552fe39f9dcc.loader.js";
+    loader.src = "Build/ac39b9cd981bc26b353d46678c604377.loader.js";
     loader.onerror = fail;
     loader.onload = async () => {
       try {
         const player = await createUnityInstance(canvas, {
-          ...{"dataUrl":"Build/1b56f76581e7e2e4eb34f37b3041ac48.data.unityweb","frameworkUrl":"Build/c13960d532145696b74dfccde08632c9.framework.js.unityweb","codeUrl":"Build/7e7d03ed4090434c82ee21ba04ff561f.wasm.unityweb"}, companyName:"Northwoods", productName:"Northwoods Golf",
+          ...{"dataUrl":"Build/c40bee9a22ae134aa3c93bd0a34b8070.data.unityweb","frameworkUrl":"Build/c13960d532145696b74dfccde08632c9.framework.js.unityweb","codeUrl":"Build/5bfc03532c6bed22de39a71b430cd7ad.wasm.unityweb"}, companyName:"Northwoods", productName:"Northwoods Golf",
           productVersion:"1.0", streamingAssetsUrl:"StreamingAssets",
           matchWebGLToCanvasSize:false, autoSyncPersistentDataPath:true
         }, fraction => {
