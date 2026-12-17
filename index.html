@@ -300,8 +300,8 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
 #signs,#swipe {display:none}
 .touch #controls.course {
   display:block;position:relative;overflow:hidden;padding:0;isolation:isolate;
-  --dock:0px;--pad:clamp(4px,1.25cqh,10px);--button:clamp(44px,11.5cqh,54px);
-  --key-width:clamp(68px,9.3cqw,96px);--between:4px;
+  --dock:0px;--pad:clamp(4px,1.25cqh,10px);--button:clamp(44px,13.3cqh,67px);
+  --key-width:clamp(76px,11cqw,120px);--between:4px;
 }
 .course #brand {display:none!important}
 .course #stage {position:absolute;inset:0 0 var(--dock);overflow:hidden;display:block}
@@ -309,18 +309,19 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
 .course #signs {
   position:absolute;inset:var(--pad) var(--pad) auto;display:flex;
   align-items:start;justify-content:space-between;gap:4px;pointer-events:none;
-  color:var(--cream);font-size:clamp(12px,1.95cqw,19px);filter:drop-shadow(0 2px #051f20)
+  color:var(--cream);font-size:clamp(16px,2.5cqw,25px);filter:drop-shadow(0 2px #051f20)
 }
 #signs>div {display:flex;align-items:center;background:#04392cf5;clip-path:var(--cut);gap:6px;padding:5px 9px;min-height:32px}
 #signs #holeSign {background:var(--cream);color:#05372f;padding:0 9px 0 0;gap:7px;min-width:0}
 #holeNo {background:#03362c;color:var(--cream);padding:9px 11px 9px 8px;font:1.22em/1.1 Headline,monospace;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,0 100%)}
 #holeName {font:1em/1.2 Headline,monospace;display:block}
-#shotNo {display:block;font-size:.83em}
+#shotNo {display:block;font-size:.88em}
 #pinYards {font:1.12em/1.1 Headline,monospace;white-space:nowrap}
 #signs svg {width:1.15em;height:1.15em;color:var(--mint)}
 #signs .strong svg {color:#ff804c}
 #score {color:var(--gold);border-left:2px solid #579278;padding-left:7px}
 #breeze {white-space:nowrap}
+#signs #breeze svg {width:1.04em;height:1.04em}
 #air {color:var(--mint)}
 .touch #controls.course .rail {
   position:absolute;display:grid;grid-template-columns:repeat(2,var(--key-width));height:auto;
@@ -332,7 +333,7 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
 .course #right button:last-child:nth-child(odd) {grid-column:2}
 .course .rail button {
   background:#042e29e8;box-shadow:inset 0 2px #9cf7b981,inset 0 -3px #041e23;
-  font:clamp(11px,1.45cqw,16px)/1.1 Clubhouse,monospace;
+  font:clamp(12px,1.8cqw,20px)/1.1 Clubhouse,monospace;
   padding:1px 1px 3px;height:100%;width:100%;max-width:none;min-width:0
 }
 .course .rail button[data-action=go] {
@@ -344,18 +345,18 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
   position:absolute;display:flex;align-items:center;justify-content:center;
   top:auto;bottom:var(--pad);left:50%;transform:translateX(-50%);pointer-events:none;
   height:auto;min-height:30px;padding:5px 12px;gap:3px;flex-direction:column;
-  font-size:clamp(11px,1.45cqw,16px);background:#032923e0;clip-path:var(--cut);
+  font-size:clamp(14px,1.92cqw,21px);background:#032923e0;clip-path:var(--cut);
   text-align:center;color:var(--cream);white-space:nowrap
 }
 #controls.course #context {color:var(--mint);font-size:1em}
 #controls.course #detail {font:1.1em/1.15 Headline,monospace}
 #controls.course #detail:empty {display:none}
 #controls.course #spinDial {
-  width:32px;height:32px;position:absolute;left:6px;background:radial-gradient(circle at 35% 25%,#fff4d9 0 53%,#9cbac7 54% 68%,#486876 69%);
+  width:44px;height:44px;position:absolute;left:6px;background:radial-gradient(circle at 35% 25%,#fff4d9 0 53%,#9cbac7 54% 68%,#486876 69%);
   clip-path:polygon(28% 0,72% 0,72% 7%,86% 7%,86% 15%,94% 15%,94% 28%,100% 28%,100% 72%,94% 72%,94% 85%,86% 85%,86% 93%,72% 93%,72% 100%,28% 100%,28% 93%,14% 93%,14% 85%,6% 85%,6% 72%,0 72%,0 28%,6% 28%,6% 15%,14% 15%,14% 7%,28% 7%)
 }
 #spinDial i {display:grid;width:100%;height:100%;place-items:center}
-#spinDial i:after {content:"";width:6px;height:6px;background:#ff5b3e;border:1px solid #a21b12}
+#spinDial i:after {content:"";width:9px;height:9px;background:#ff5b3e;border:1px solid #a21b12}
 #spinDial.charged {outline:3px solid var(--gold);filter:sepia(.7) saturate(3)}
 .course[data-panel=spin] #swipe {display:block;position:absolute;inset:0;touch-action:none}
 #trail {position:absolute;height:6px;background:linear-gradient(to right,transparent,var(--mint));box-shadow:0 2px #03292388;transform-origin:0 50%;pointer-events:none}
@@ -366,21 +367,21 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
   .touch #controls.course:is([data-panel=ready],[data-panel=tools]) #readout {
     left:auto;right:var(--pad);bottom:calc(var(--pad) + 2 * (var(--button) + var(--between)));
     width:calc(2 * var(--key-width) + var(--between));transform:none;padding:5px 3px;
-    gap:3px;font-size:clamp(11px,1.3cqw,15px);white-space:normal
+    gap:3px;font-size:clamp(14px,1.85cqw,20px);white-space:normal
   }
   #controls.course[data-panel=ready] #detail {font:1em Clubhouse,monospace;color:var(--cream)}
+  #controls.course[data-panel=ready] #context,#controls.course[data-panel=ready] #detail {white-space:pre-line}
 }
 @container game (aspect-ratio > 1/1) and (max-width: 640px){
-  .touch #controls.course:is([data-panel=ready],[data-panel=tools]) #readout {gap:2px;font-size:10px;padding:3px}
-  .touch #controls.course {--key-width:68px;--pad:4px}
+  .touch #controls.course:is([data-panel=ready],[data-panel=tools]) #readout {gap:2px;font-size:13px;padding:4px}
+  .touch #controls.course {--key-width:78px;--pad:4px}
   #signs>div {min-height:26px;padding:4px 6px}
   #holeNo {padding-block:7px}
 }
 @container game (max-aspect-ratio: 1/1){
   .touch #controls.course {
-    --pad:clamp(4px,1.5cqw,10px);--button:clamp(44px,7.4cqh,76px);
-    --status:max(clamp(42px,6.1cqh,62px),calc(100cqh - 150cqw - 2 * var(--button) - 2 * var(--between) - var(--pad)));
-    --dock:calc(2 * var(--button) + 2 * var(--between) + var(--pad) + var(--status));
+    --pad:clamp(4px,1.5cqw,10px);--button:clamp(44px,8cqh,85px);
+    --status:clamp(48px,8.2cqh,86px);--header:clamp(65px,19.5cqw,104px);
     --gap:var(--between);background:#052326
   }
   .touch #controls.course .rail {
@@ -390,36 +391,46 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
   .touch #controls.course #left {bottom:calc(var(--pad) + var(--button) + var(--between))}
   .course #right button:last-child:nth-child(odd) {grid-column:4}
   .course .rail button {
-    font-size:clamp(11px,3.15cqw,18px);background:var(--pine);
+    font-size:clamp(13px,3.95cqw,22px);background:var(--pine);
     box-shadow:inset 0 2px #417066,inset 0 -3px #041e23
   }
   .course .rail button[data-action=go] {font-size:clamp(14px,4cqw,22px)}
   .touch #controls.course #readout {
     height:var(--status);width:100%;background:#032923;border-top:2px solid #57876e;clip-path:none;
-    bottom:calc(var(--pad) + 2 * var(--button) + 2 * var(--between));font-size:clamp(12px,3.6cqw,19px)
+    bottom:calc(var(--pad) + 2 * var(--button) + 2 * var(--between));font-size:clamp(14px,4.45cqw,23px)
   }
   .touch #controls.course:is([data-panel=power],[data-panel=timing]) #readout {
     height:calc(var(--status) + var(--button));bottom:calc(var(--pad) + var(--button) + var(--between));gap:5px
   }
   .touch #controls.course:is([data-panel=power],[data-panel=timing]) #detail {font-size:1.7em}
-  .touch #controls.course #gauge {width:92%;height:clamp(16px,3cqh,29px)}
+  .touch #controls.course #gauge {width:92%;height:clamp(20px,3.85cqh,41px)}
   .touch #controls.course:is([data-panel=swing],[data-panel=watch]) #readout {
     height:calc(var(--status) + var(--button));bottom:calc(var(--pad) + var(--button) + var(--between))
   }
-  .course #signs {font-size:clamp(12px,3.3cqw,19px)}
-  .touch #controls.course[data-panel=ready] #left button {max-width:none}
-  #controls.course #spinDial i:after {width:9px;height:9px}
-  #signs>div {padding:5px 6px;gap:4px}
-  #signs #holeSign {gap:2px;padding-right:6px}
+  /* Stack distance and wind beside the hole to keep all three readable. */
+  .course #signs {
+    display:grid;grid-template-columns:1.51fr 1fr;grid-template-rows:1fr 1fr;
+    height:var(--header);align-items:stretch;font-size:clamp(15px,4.65cqw,25px)
+  }
+  #signs>div {min-height:0;justify-content:center;padding:2px 4px;gap:4px}
+  #signs #holeSign {grid-row:1/3;justify-content:start;gap:5px;padding-right:4px}
+  #holeNo {height:100%;display:grid;place-items:center;padding:0 12px 0 7px;font-size:1.43em}
+  #holeName {font-size:min(1.04em,calc(44cqw / var(--word,1)));line-height:1.08}
+  /* Limit the width of long labels using the pixel fonts' fixed advances. */
+  #controls.course[data-panel=ready] #context {font-size:min(1em,calc(115cqw / var(--chars,1)))}
+  #controls.course[data-panel=ready] #detail {font-size:min(1.14em,calc(102cqw / var(--chars,1)))}
+  #shotNo {font-size:.84em;margin-top:4px}
   #score {display:none}
-  #holeName {font-size:.93em}
-  #shotNo {font-size:.86em}
+  #pin {grid-row:1;grid-column:2}
+  #pinYards {font-size:1.12em}
+  #breeze {grid-row:2;grid-column:2}
+  .course #signs svg {width:1.24em;height:1.24em}
+  .touch #controls.course[data-panel=ready] #left button {max-width:none}
 }
-@container game (max-width:379px){
-  #signs #holeName {display:none}
-  #signs #shotNo {max-width:86px;font-size:10px;white-space:nowrap}
-  #pinYards {font-size:1em}
-  #signs>div {padding-inline:4px}
+
+@container game (max-width:360px) {
+  .course #holeNo {padding-inline:5px 9px}
+  .course #shotNo {font-size:.8em}
 }
 
 /* The playable surface has two equal aim targets. Controls and the live
@@ -445,7 +456,7 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
 #aimKeys button:active:before {background:var(--gold)}
 #aimKeys button:active:after {background:var(--ink)}
 .course #mini {
-  display:block;position:absolute;left:var(--pad);top:calc(var(--pad) + 45px);
+  display:block;position:absolute;left:var(--pad);top:calc(var(--pad) + clamp(45px,5.9cqw,60px));
   background:transparent;padding:0;touch-action:manipulation;opacity:1;
   width:min(16cqw,30cqh,170px);height:auto;filter:drop-shadow(0 2px var(--ink))
 }
@@ -456,7 +467,7 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
   inset:auto 0 0;width:100%;grid-template-columns:1fr;pointer-events:auto
 }
 .touch #controls.course #right button[data-action=go]:only-child {
-  grid-column:1/-1;max-width:none;font-size:clamp(17px,3cqh,25px);letter-spacing:.06em;
+  grid-column:1/-1;max-width:none;font-size:clamp(23px,3.85cqh,39px);letter-spacing:.06em;
   background:var(--gold);clip-path:none
 }
 .touch #controls.course[data-panel=timing] #right button[data-action=go] {
@@ -468,51 +479,58 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
 }
 @container game (aspect-ratio > 1/1){
   .touch #controls.course:is([data-panel=ready],[data-panel=power],[data-panel=timing],[data-panel=swing]) {--dock:var(--button)}
-  #aimKeys button:before,#aimKeys button:after {top:42%;left:min(18cqw,190px)}
+  #aimKeys button:before,#aimKeys button:after {top:31%;left:min(18cqw,190px)}
   #aimKeys button:after {left:calc(min(18cqw,190px) + 7px)}
   .touch #controls.course[data-panel=ready] #left {
     left:auto;right:var(--pad);bottom:calc(var(--button) + var(--pad));
-    grid-template-columns:repeat(3,clamp(57px,8.4cqw,95px))
+    width:clamp(178px,29cqw,340px);grid-template-columns:6fr 4.85fr 7.1fr
   }
+  .touch #controls.course[data-panel=ready] #left:has(:nth-child(3):last-child) {grid-template-columns:repeat(3,1fr)}
+  .touch #controls.course[data-panel=ready] #left:has(:nth-child(2):last-child) {grid-template-columns:repeat(2,1fr)}
   .course[data-panel=ready] #left button:last-child:nth-child(5) {grid-column:span 2}
   .touch #controls.course[data-panel=ready] #readout {
     bottom:calc(3 * var(--button) + 2 * var(--between) + var(--pad));
-    width:clamp(158px,21cqw,240px);right:calc(var(--pad) + 34px)
+    width:clamp(175px,27.5cqw,324px);right:var(--pad)
   }
   .course[data-panel=tools] #mini {display:none}
 }
 @container game (aspect-ratio > 1/1) and (max-height:300px){
-  #controls.course #holeNo {padding-block:5px}
-  #controls.course #holeName {font-size:11px}
-  #controls.course #shotNo {font-size:10px}
+  #controls.course #holeNo {padding-block:5px;font-size:19px}
+  #controls.course #holeName {font-size:15px}
+  #controls.course #shotNo {font-size:13px}
   #controls.course #signs>div {min-height:24px;padding-block:2px}
   #controls.course #signs #holeSign {padding-block:0}
-  .course #mini {top:36px;width:min(16cqw,calc((100cqh - 84px) * .56))}
+  #controls.course #signs #breeze {padding-block:5px}
+  .course #mini {top:42px;width:min(16cqw,calc((100cqh - 88px) * .56))}
   .touch #controls.course[data-panel=ready] #readout {
     right:auto;left:calc(min(16cqw,calc((100cqh - 84px) * .56)) + 12px);
-    bottom:calc(var(--button) + var(--pad));width:min(22cqw,164px);font-size:10px
+    bottom:calc(var(--button) + var(--pad));width:min(23cqw,195px);font-size:clamp(12px,1.65cqw,16px);line-height:1.05
   }
   #aimKeys button:before,#aimKeys button:after {top:clamp(44px,100% - 120px,40%);left:22cqw}
   #aimKeys button:after {left:calc(22cqw + 7px)}
-  .touch #controls.course[data-panel=ready] #left button {font-size:10px}
+  .touch #controls.course[data-panel=ready] #left button {font-size:clamp(12px,1.8cqw,15px)}
 }
 @container game (max-aspect-ratio: 1/1){
-  .course #mini {top:max(52px,8cqh);right:var(--pad);left:auto;width:min(27cqw,18cqh,192px)}
+  .course #mini {top:calc(var(--header) + var(--pad) + 7px);right:var(--pad);left:auto;width:min(27cqw,18cqh,192px)}
   .touch #controls.course[data-panel=ready] #left {grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
-  .touch #controls.course[data-panel=ready] #left button {font-size:clamp(10px,2.95cqw,17px)}
+  .touch #controls.course[data-panel=ready] #left:has(:nth-child(5)) {grid-template-columns:5.5fr 4.6fr 7.6fr 6.6fr 4.7fr}
+  .touch #controls.course[data-panel=ready] #left button {font-size:clamp(12px,3.86cqw,22px)}
   .touch #controls.course:is([data-panel=power],[data-panel=timing],[data-panel=swing]) #left {
-    left:var(--pad);right:auto;bottom:auto;top:max(85px,12cqh);width:clamp(78px,24cqw,132px);
-    grid-auto-rows:clamp(44px,5.5cqh,58px)
+    left:var(--pad);right:auto;bottom:auto;top:calc(var(--header) + var(--pad) + 46px);width:clamp(92px,28cqw,142px);
+    grid-auto-rows:clamp(44px,6.3cqh,69px)
   }
 }
 
 @container game (max-height:217px) {
   #aimKeys button:before {height:20px}
+  #controls.course #breeze {font-size:15px}
+  #aimKeys button:before,#aimKeys button:after {top:47px}
   #aimKeys button:after {height:14px}
 }
 @container game (max-aspect-ratio:1/1) and (max-height:535px){
-  .touch #controls.vertical.course[data-panel=ready] #readout {height:30px;flex-direction:row;font-size:10px;gap:10px}
+  .touch #controls.vertical.course[data-panel=ready] #readout {height:38px;font-size:12px;gap:0;padding:1px 4px}
   .course #mini {width:min(26cqw,16.5cqh)}
+  .touch #controls.vertical.course:is([data-panel=power],[data-panel=timing]) #readout {padding:2px;gap:2px;font-size:13px}
 }
 
 /* In flight the entire field accepts swipes, including under the HUD.
@@ -523,32 +541,22 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
   left:var(--pad);bottom:var(--pad);transform:none;
   width:auto;height:auto;min-height:38px;padding:6px 10px;gap:2px;
   background:#032923dc;clip-path:var(--cut);border:0;
-  font-size:clamp(11px,1.55cqw,15px);text-align:left;align-items:flex-start
+  font-size:clamp(15px,2cqw,22px);text-align:left;align-items:flex-start
 }
-.touch #controls.course.tracking[data-panel=spin] #readout {padding-left:46px;min-height:45px}
-.touch #controls.course.tracking #signs {font-size:clamp(11px,1.7cqw,16px)}
-.course.tracking #signs>div {min-height:26px}
-.course.tracking #holeNo {padding-block:6px}
-.course.tracking #holeName {display:none}
-.course.tracking #shotNo {white-space:nowrap;font-size:.88em}
+.touch #controls.course.tracking[data-panel=spin] #readout {padding-left:58px;min-height:56px}
 @container game (max-aspect-ratio: 1/1){
-  .touch #controls.course.tracking #readout {font-size:clamp(12px,3.1cqw,16px)}
-  .touch #controls.course.tracking #signs {font-size:clamp(12px,3.1cqw,16px)}
-}
-@container game (max-width:359px){
-  .course.tracking #holeSign div {display:none}
-  .course.tracking #signs #holeSign {padding:0;background:transparent}
+  .touch #controls.course.tracking #readout {font-size:clamp(16px,4.65cqw,24px);padding-block:9px}
 }
 
 #playerBadge {display:none}
 #controls.vertical.course.cutaway #signs {display:none}
 #controls.vertical.course:not(.cutaway) #playerBadge:not([hidden]) {
-  display:block;position:absolute;top:max(50px,7cqh);left:var(--pad);pointer-events:none;
-  color:var(--mint);background:#04392ce6;font-size:clamp(11px,3cqw,16px);padding:6px 9px;clip-path:var(--cut)
+  display:block;position:absolute;top:calc(var(--header) + var(--pad) + 7px);left:var(--pad);pointer-events:none;
+  color:var(--mint);background:#04392ce6;font-size:clamp(13px,3.65cqw,20px);padding:6px 9px;clip-path:var(--cut)
 }
 #controls.vertical #shotNo {white-space:nowrap}
-#controls.vertical #air {font-size:.94em}
-#controls.vertical #holeName {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:30cqw}
+#controls.vertical #air {font-size:.92em}
+#controls.vertical #holeName {text-wrap:balance;overflow-wrap:anywhere}
 #controls.vertical #holeSign>div {min-width:0}
 .touch #controls.vertical.course[data-panel=tools] .rail:has(> :nth-child(3):last-child) {grid-template-columns:repeat(3,minmax(0,1fr))}
 .touch #controls.vertical.course[data-panel=tools] .rail:has(> :nth-child(2):last-child) {grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -589,7 +597,6 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
 .touch #controls.vertical #unity-canvas {opacity:0;pointer-events:none;position:absolute}
 .touch #controls.vertical #stage {position:absolute;inset:0;display:block}
 .touch #controls.vertical.course #upright {display:block;position:absolute;width:100%;height:100%;aspect-ratio:auto;inset:0}
-.touch #controls.vertical.course {--status:clamp(42px,6.5cqh,63px);--button:clamp(44px,6.9cqh,67px)}
 .touch #controls.vertical.course:not(.tracking) #readout {border:0;clip-path:var(--cut);background:#032923eb;width:calc(100% - 2 * var(--pad));gap:2px}
 .touch #controls.vertical.course[data-panel=swing] #readout {display:none}
 .touch #controls.vertical.course .rail:empty {display:none}
@@ -1337,7 +1344,12 @@ function setupTouch(player) {
 function setupCourseView(controls,send) {
   const el=id=>document.getElementById(id), stage=el("stage"), canvas=el("unity-canvas");
   const swipe=el("swipe"), trail=el("trail"), dial=el("spinDial");
-  const put=(id,text)=>{if(el(id).textContent!==text)el(id).textContent=text};
+  const put=(id,text)=>{
+    const node=el(id);
+    if(node.textContent!==text)node.textContent=text;
+    if(id==="context" || id==="detail")node.style.setProperty("--chars",Math.max(1,text.length));
+    if(id==="holeName")node.style.setProperty("--word",Math.max(1,...text.split(" ").map(word=>word.length)));
+  };
   let onCourse=false,panel="",state=[],frame="",values=[];
   let tracking=false;
   function fit(){
@@ -1393,8 +1405,11 @@ function setupCourseView(controls,send) {
     put("pinYards",yards(distance));
     if(panel==="ready"){
       const aim=Number(state[11])/10;
-      put("context",lie+" / "+yards(travel)+(aim?" / Aim "+(aim>0?"+":"")+aim.toFixed(1)+"°":""));
-      put("detail",state[9]==="True"?"Putter":state[1]);
+      const vertical=controls.classList.contains("vertical");
+      const direction=aim?(vertical?" / Aim ":"\nAim ")+(aim>0?"+":"")+aim.toFixed(1)+"°":"";
+      put("context",lie+" / "+yards(travel)+direction);
+      const club=state[9]==="True"?"Putter":state[1];
+      put("detail",!vertical && club.length>18?club.replace(" / ","\n"):club);
     }else if(panel==="spin"){
       const n=Math.hypot(sx,sy)/100;
       const strength=Math.min(Math.round(n),+limit);
