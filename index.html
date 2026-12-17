@@ -313,13 +313,15 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
 }
 #signs>div {display:flex;align-items:center;background:#04392cf5;clip-path:var(--cut);gap:6px;padding:5px 9px;min-height:32px}
 #signs #holeSign {background:var(--cream);color:#05372f;padding:0 9px 0 0;gap:7px;min-width:0}
-#holeNo {background:#03362c;color:var(--cream);padding:9px 11px 9px 8px;font:1.22em/1.1 Headline,monospace;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+#holeBadge {display:grid;place-items:center;align-content:center;gap:3px;background:#03362c;color:var(--cream);padding:9px 11px 9px 8px;font:1.22em/1.1 Headline,monospace;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,0 100%)}
 #holeName {font:1em/1.2 Headline,monospace;display:block}
 #shotNo {display:block;font-size:.88em}
 #pinYards {font:1.12em/1.1 Headline,monospace;white-space:nowrap}
 #signs svg {width:1.15em;height:1.15em;color:var(--mint)}
 #signs .strong svg {color:#ff804c}
-#score {color:var(--gold);border-left:2px solid #579278;padding-left:7px}
+#holeNo {font-weight:normal}
+#score {color:var(--gold);font:.64em/1 Clubhouse,monospace}
+#score:empty {display:none}
 #breeze {white-space:nowrap}
 #signs #breeze svg {width:1.04em;height:1.04em}
 #air {color:var(--mint)}
@@ -382,7 +384,9 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
   .touch #controls.course {
     --pad:clamp(4px,1.5cqw,10px);--button:clamp(44px,8cqh,85px);
     --status:clamp(48px,8.2cqh,86px);--header:clamp(65px,19.5cqw,104px);
-    --gap:var(--between);background:#052326
+    --gap:var(--between);background:#052326;
+    --cancel:clamp(87px,26cqw,144px);--gauge:clamp(21px,3.85cqh,41px);
+    --meter-pad:clamp(8px,1.6cqh,16px);--meter-base:calc(var(--pad) + var(--button) + var(--between))
   }
   .touch #controls.course .rail {
     width:calc(100% - 2 * var(--pad));grid-auto-rows:var(--button);
@@ -399,11 +403,28 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
     height:var(--status);width:100%;background:#032923;border-top:2px solid #57876e;clip-path:none;
     bottom:calc(var(--pad) + 2 * var(--button) + 2 * var(--between));font-size:clamp(14px,4.45cqw,23px)
   }
-  .touch #controls.course:is([data-panel=power],[data-panel=timing]) #readout {
-    height:calc(var(--status) + var(--button));bottom:calc(var(--pad) + var(--button) + var(--between));gap:5px
+  /* Keep the pointer, target and Cancel in the same place through both presses. */
+  .touch #controls.vertical.course:is([data-panel=power],[data-panel=timing]) #readout {
+    display:grid;grid-template-columns:1fr var(--cancel);grid-template-rows:1fr 1fr var(--gauge);
+    height:calc(var(--status) + var(--button));bottom:var(--meter-base);
+    padding:var(--meter-pad);gap:0 6px;align-items:center
   }
-  .touch #controls.course:is([data-panel=power],[data-panel=timing]) #detail {font-size:1.7em}
-  .touch #controls.course #gauge {width:92%;height:clamp(20px,3.85cqh,41px)}
+  .touch #controls.course:is([data-panel=power],[data-panel=timing]) #context {
+    grid-column:1;align-self:end;font-size:clamp(13px,min(4.2cqw,2.8cqh),23px)
+  }
+  .touch #controls.course:is([data-panel=power],[data-panel=timing]) #detail {
+    grid-column:1;align-self:start;font-size:clamp(17px,min(5.75cqw,4cqh),32px)
+  }
+  .touch #controls.course #gauge {grid-column:1/-1;width:100%;height:var(--gauge);contain:layout}
+  #controls[data-panel=power] #gauge:before {
+    content:"";position:absolute;inset:0;z-index:1;
+    background:linear-gradient(90deg,transparent calc(100% - 2px),#031f20a6 0) 0 0/25% 100%
+  }
+  #controls #gauge i:after {z-index:2;box-shadow:0 0 0 2px #061e26}
+  #controls #gauge b {box-shadow:0 0 0 2px #07352c}
+  #controls #gauge b:after {
+    content:"";position:absolute;inset:0 auto 0 calc(50% - 1px);width:2px;background:#167253
+  }
   .touch #controls.course:is([data-panel=swing],[data-panel=watch]) #readout {
     height:calc(var(--status) + var(--button));bottom:calc(var(--pad) + var(--button) + var(--between))
   }
@@ -414,13 +435,13 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
   }
   #signs>div {min-height:0;justify-content:center;padding:2px 4px;gap:4px}
   #signs #holeSign {grid-row:1/3;justify-content:start;gap:5px;padding-right:4px}
-  #holeNo {height:100%;display:grid;place-items:center;padding:0 12px 0 7px;font-size:1.43em}
+  #holeBadge {height:100%;padding:0 12px 0 7px;font-size:1.43em;flex:none}
+  #score {font-size:min(.66em,3.9cqw,21px)}
   #holeName {font-size:min(1.04em,calc(44cqw / var(--word,1)));line-height:1.08}
   /* Limit the width of long labels using the pixel fonts' fixed advances. */
   #controls.course[data-panel=ready] #context {font-size:min(1em,calc(115cqw / var(--chars,1)))}
   #controls.course[data-panel=ready] #detail {font-size:min(1.14em,calc(102cqw / var(--chars,1)))}
   #shotNo {font-size:.84em;margin-top:4px}
-  #score {display:none}
   #pin {grid-row:1;grid-column:2}
   #pinYards {font-size:1.12em}
   #breeze {grid-row:2;grid-column:2}
@@ -429,7 +450,7 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
 }
 
 @container game (max-width:360px) {
-  .course #holeNo {padding-inline:5px 9px}
+  .course #holeBadge {padding-inline:5px 9px}
   .course #shotNo {font-size:.8em}
 }
 
@@ -495,7 +516,7 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
   .course[data-panel=tools] #mini {display:none}
 }
 @container game (aspect-ratio > 1/1) and (max-height:300px){
-  #controls.course #holeNo {padding-block:5px;font-size:19px}
+  #controls.course #holeBadge {padding-block:5px;font-size:19px}
   #controls.course #holeName {font-size:15px}
   #controls.course #shotNo {font-size:13px}
   #controls.course #signs>div {min-height:24px;padding-block:2px}
@@ -511,13 +532,19 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
   .touch #controls.course[data-panel=ready] #left button {font-size:clamp(12px,1.8cqw,15px)}
 }
 @container game (max-aspect-ratio: 1/1){
+  .course[data-panel=ready] #aimKeys {
+    top:calc(var(--header) + var(--pad));
+    bottom:calc(var(--status) + var(--pad) + 2 * var(--button) + 2 * var(--between))
+  }
+  #aimKeys button:before,#aimKeys button:after {top:calc(50cqh - var(--header) - var(--pad))}
   .course #mini {top:calc(var(--header) + var(--pad) + 7px);right:var(--pad);left:auto;width:min(27cqw,18cqh,192px)}
   .touch #controls.course[data-panel=ready] #left {grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
   .touch #controls.course[data-panel=ready] #left:has(:nth-child(5)) {grid-template-columns:5.5fr 4.6fr 7.6fr 6.6fr 4.7fr}
   .touch #controls.course[data-panel=ready] #left button {font-size:clamp(12px,3.86cqw,22px)}
   .touch #controls.course:is([data-panel=power],[data-panel=timing],[data-panel=swing]) #left {
-    left:var(--pad);right:auto;bottom:auto;top:calc(var(--header) + var(--pad) + 46px);width:clamp(92px,28cqw,142px);
-    grid-auto-rows:clamp(44px,6.3cqh,69px)
+    left:auto;right:calc(var(--pad) + var(--meter-pad));width:var(--cancel);
+    bottom:calc(var(--meter-base) + var(--gauge) + var(--meter-pad) + 7px);
+    grid-auto-rows:clamp(44px,6.8cqh,69px)
   }
 }
 
@@ -528,9 +555,20 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
   #aimKeys button:after {height:14px}
 }
 @container game (max-aspect-ratio:1/1) and (max-height:535px){
-  .touch #controls.vertical.course[data-panel=ready] #readout {height:38px;font-size:12px;gap:0;padding:1px 4px}
+  /* On short viewports reserve the bottom of the arc without shrinking touch targets. */
+  .touch #controls.vertical.course {--status:clamp(30px,26cqh - 90px,38px);--meter-pad:5px;--gauge:18px}
+  .touch #controls.vertical.course:is([data-panel=ready],[data-panel=power],[data-panel=timing]) {
+    --between:2px;--meter-base:calc(var(--button) + 2px)
+  }
+  .touch #controls.vertical.course[data-panel=ready] #left {bottom:var(--meter-base)}
+  .touch #controls.vertical.course[data-panel=ready] #readout {
+    bottom:calc(2 * var(--meter-base));font-size:12px;line-height:1;gap:0;padding:0 4px
+  }
+  .touch #controls.vertical.course:is([data-panel=power],[data-panel=timing]) #left {
+    bottom:calc(var(--meter-base) + var(--gauge) + var(--meter-pad) + 4px)
+  }
   .course #mini {width:min(26cqw,16.5cqh)}
-  .touch #controls.vertical.course:is([data-panel=power],[data-panel=timing]) #readout {padding:2px;gap:2px;font-size:13px}
+
 }
 
 /* In flight the entire field accepts swipes, including under the HUD.
@@ -843,10 +881,10 @@ body:has(#controls[data-panel]:not([data-panel=title]),#party:not([hidden]),#ses
       <button id="mini" type="button" aria-label="Open hole book" hidden><canvas id="miniArt" width="63" height="107"></canvas></button>
       <section id="phoneMenu"></section>
       <div id="signs">
-        <div id="holeSign"><b id="holeNo"></b><div><strong id="holeName"></strong><span id="shotNo"></span></div></div>
+        <div id="holeSign"><div id="holeBadge"><b id="holeNo"></b><span id="score" aria-label="Score to par"></span></div><div><strong id="holeName"></strong><span id="shotNo"></span></div></div>
         <div id="breeze">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7 0h2v2h2v2h2v2h2v3h-4v-1h-1v8H6V8H5v1H1V6h2V4h2V2h2z"/></svg>
-          <span id="air"></span><span id="score"></span>
+          <span id="air"></span>
         </div>
         <div id="pin">
           <svg viewBox="0 0 16 20" aria-hidden="true" shape-rendering="crispEdges"><path fill="#fff5dc" d="M3 0h2v17h4v3H0v-3h3z"/><path fill="#ff804c" d="M5 0h5v1h3v2h3v2h-3v2h-3v1H5z"/></svg>
@@ -1423,21 +1461,33 @@ function setupTouch(player) {
         button.classList.toggle("fast",fast);
         if(fast){
           b.onpointerdown=e=>{
-            if(e.button!==0)return;
+            if(e.button!==0 || e.isPrimary===false)return;
             e.preventDefault();
             release();
             b.setPointerCapture(e.pointerId);
             const phase=state[0];
+            const bounds=id==="aimKeys"?b.getBoundingClientRect():null;
             press(key);
             if(!hold)return;
+            let ticks=0;
+            // Allow a short hold for fine adjustments, then pick up speed.
+            b.onpointermove=event=>{
+              if(!bounds || event.pointerId!==e.pointerId)return;
+              const {clientX:x,clientY:y}=event;
+              if(x<bounds.left || x>=bounds.right || y<bounds.top || y>=bounds.bottom)release();
+            };
             function step(){
               if(!b.isConnected || state[0]!==phase || !b.hasPointerCapture(e.pointerId) || (id==="aimKeys" && tools))return;
               press(key);
-              repeat=setTimeout(step,phase==="ready"?38:phase==="contact"?85:160);
+              repeat=setTimeout(step,bounds?Math.max(38,90-10*ticks++):phase==="contact"?85:160);
             }
             repeat=setTimeout(step,270);
           };
-          b.onpointerup=b.onpointercancel=b.onlostpointercapture=release;
+          b.onpointerup=b.onpointercancel=b.onlostpointercapture=event=>{
+            if(event.isPrimary===false)return;
+            b.onpointermove=null;
+            release();
+          };
         }
         // Keyboard and assistive activation deliver a click with detail zero.
         b.onclick=e=>{if(!fast || e.detail===0)press(key)};
@@ -1488,7 +1538,7 @@ function setupTouch(player) {
         left=[["up","Up"],["left","Left"],["right","Right"],["down","Down"]];
         right=[["center","Center"],["back","Cancel"],["go","Apply"]];break;
       case "power":case "timing":case "swing":
-        context=panel==="power"?"Set strength":panel==="timing"?"Strike in the green":"Swing";
+        context=panel==="power"?"Set strength":panel==="timing"?"Strike in green":"Swing";
         left=[["back","Cancel"]];
         if(panel!=="swing")right=[["go",panel==="power"?"Power":"Strike"]];
         break;
@@ -1506,8 +1556,10 @@ function setupTouch(player) {
     mini.hidden=!yes(map) || yes(putt) || yes(practice) || !["ready","power","timing","tools"].includes(panelName);
     mini.disabled=panelName!=="ready";
     controls.classList.toggle("playing",["ready","power","timing","swing","spin","follow","watch","tools","contact","bag"].includes(panelName));
-    el("context").textContent=context;
-    el("detail").textContent=detail;
+    if(panelName!=="ready"){
+      el("context").textContent=context;
+      if(panel!=="power" && panel!=="timing")el("detail").textContent=detail;
+    }
     el("detail").setAttribute("aria-live",panel==="power"?"off":"polite");
     gauge.hidden=panel!=="power" && panel!=="timing";
     gauge.lastElementChild.hidden=panel!=="timing";
@@ -1520,11 +1572,15 @@ function setupTouch(player) {
     if(kind==="menu" || kind==="dot" || kind==="golfer"){phone.update(kind,data);return}
     if(kind==="course"){camera.update(data);return}
     if(kind==="meter"){
-      const [value,target,windowSize]=data.split("|").map(Number);
-      el("detail").textContent=state[0]==="power"?Math.round(value/10)+"%":"Strike";
+      const [value,target,windowSize,power]=data.split("|").map(Number);
+      const detail=el("detail"),label=state[0]==="power"?Math.round(value/10)+"%":power+"% power";
+      if(detail.textContent!==label)detail.textContent=label;
       gauge.firstElementChild.style.width=value/10+"%";
-      gauge.lastElementChild.style.left=(target-windowSize)/10+"%";
-      gauge.lastElementChild.style.width=windowSize/5+"%";
+      const zone=gauge.lastElementChild;
+      if(!zone.hidden && (zone.style.left!==(target-windowSize)/10+"%" || zone.style.width!==windowSize/5+"%")){
+        zone.style.left=(target-windowSize)/10+"%";
+        zone.style.width=windowSize/5+"%";
+      }
       return;
     }
     const next=data.split("|");
@@ -1544,7 +1600,8 @@ function setupCourseView(controls,send) {
   const swipe=el("swipe"), trail=el("trail"), dial=el("spinDial");
   const put=(id,text)=>{
     const node=el(id);
-    if(node.textContent!==text)node.textContent=text;
+    if(node.textContent===text)return;
+    node.textContent=text;
     if(id==="context" || id==="detail")node.style.setProperty("--chars",Math.max(1,text.length));
     if(id==="holeName")node.style.setProperty("--word",Math.max(1,...text.split(" ").map(word=>word.length)));
   };
@@ -1559,7 +1616,7 @@ function setupCourseView(controls,send) {
     put("holeNo",par==="-"?"P":state[12].padStart(2,"0"));
     put("holeName",name);
     put("shotNo",(par==="-"?"":"Par "+par+"  ")+"Shot "+shot);
-    put("score",score);
+    put("score",par==="-"?"":score);
     put("air",slope?"Slope "+slope:wind+" mph");
     const arrow=el("breeze").firstElementChild;
     arrow.style.transform="rotate("+heading+"deg)";
@@ -1601,11 +1658,11 @@ function setupCourseView(controls,send) {
     timer=setTimeout(flush,45);
   }
   swipe.onpointerdown=e=>{
-    if(e.button!==0 || drag || panel!=="spin" || !onCourse)return;
+    if(e.button!==0 || e.isPrimary===false || drag || panel!=="spin" || !onCourse)return;
     e.preventDefault();
     swipe.setPointerCapture(e.pointerId);
     const r=swipe.getBoundingClientRect();
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY,step:firstImpulse};
+    drag={rect:r,id:e.pointerId,x:e.clientX,y:e.clientY,step:firstImpulse};
     trail.style.left=e.clientX-r.left+"px";trail.style.top=e.clientY-r.top+"px";
   };
   function move(e){
@@ -1624,7 +1681,7 @@ function setupCourseView(controls,send) {
       if(!timer)flush();
     }
     if(drag.step===firstImpulse)return;
-    const rect=swipe.getBoundingClientRect(),length=Math.min(94,32+d);
+    const {rect}=drag,length=Math.min(94,32+d);
     trail.hidden=false;
     trail.style.left=e.clientX-rect.left-x*length+"px";
     trail.style.top=e.clientY-rect.top-y*length+"px";
@@ -1636,7 +1693,7 @@ function setupCourseView(controls,send) {
     if(drag?.id!==e.pointerId)return;
     move(e);drag=null;trail.hidden=true;
   };
-  swipe.onpointercancel=cancel;
+  swipe.onpointercancel=e=>{if(drag?.id===e.pointerId)cancel()};
   swipe.onlostpointercapture=e=>{if(drag?.id===e.pointerId)cancel()};
   window.addEventListener("blur",cancel);
   window.addEventListener("resize",cancel);
@@ -2066,12 +2123,12 @@ function setupLeaderboard(player){
     fitWindow();
     canvas.oncontextmenu = event => event.preventDefault();
     const loader = document.createElement("script");
-    loader.src = "Build/bde9e976f2fd8fe9c582c503af8c72dc.loader.js";
+    loader.src = "Build/b1c122d58f5f091c11de552fe39f9dcc.loader.js";
     loader.onerror = fail;
     loader.onload = async () => {
       try {
         const player = await createUnityInstance(canvas, {
-          ...{"dataUrl":"Build/071d78acc282f42a2eb26eb8c5816456.data.unityweb","frameworkUrl":"Build/59216d41198b08d079ba2256a1506a0b.framework.js.unityweb","codeUrl":"Build/3115dca864eb2c9f8dad6758a9d92555.wasm.unityweb"}, companyName:"Northwoods", productName:"Northwoods Golf",
+          ...{"dataUrl":"Build/1b56f76581e7e2e4eb34f37b3041ac48.data.unityweb","frameworkUrl":"Build/c13960d532145696b74dfccde08632c9.framework.js.unityweb","codeUrl":"Build/7e7d03ed4090434c82ee21ba04ff561f.wasm.unityweb"}, companyName:"Northwoods", productName:"Northwoods Golf",
           productVersion:"1.0", streamingAssetsUrl:"StreamingAssets",
           matchWebGLToCanvasSize:false, autoSyncPersistentDataPath:true
         }, fraction => {
