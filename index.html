@@ -563,6 +563,21 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
 .touch #controls.vertical.course[data-panel=tools] .rail:has(> :only-child) {grid-template-columns:1fr}
 .touch #controls.vertical.course[data-panel=tools] .rail button:last-child {grid-column:auto}
 #phoneMenu .forecast {color:var(--gold)}
+/* The native modal blocks taps on the course and party while sideways. */
+#turnPhone[open] {
+  position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;
+  display:grid;justify-items:center;align-content:safe center;gap:clamp(8px,4vh,24px);
+  border:0;padding:var(--safe);overflow:auto;overscroll-behavior:contain;
+  background:linear-gradient(#041e247d,#041e24e6),var(--clubhouse) 38% center/cover;
+  image-rendering:pixelated;text-align:center;text-transform:uppercase;font:16px/1.25 Clubhouse,monospace
+}
+#turnPhone::backdrop {background:var(--ink)}
+#turnPhone svg {height:min(24vh,120px);filter:drop-shadow(0 4px var(--ink))}
+#turnPhone h2 {font-size:clamp(18px,min(5vw,9vh),42px)}
+#turnPhone p {color:var(--mint);margin:0;text-shadow:2px 2px var(--ink);font-size:clamp(12px,4.5vh,20px)}
+#turnDisplay {min-height:44px;clip-path:var(--cut);text-transform:uppercase}
+body:has(#controls[data-panel]:not([data-panel=title]),#party:not([hidden]),#session:not([hidden])) #turnDisplay {display:none}
+
 /* Opening choice and upright touch layouts. */
 #device,.mast,.platforms,#phoneMenu,#phoneMenu button {text-transform:uppercase;font:16px/1.2 Clubhouse,monospace}
 #device {
@@ -694,8 +709,8 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
       <div class="platforms">
         <button id="pc"><svg viewBox="0 0 32 24" aria-hidden="true"><path fill="#fff5dc" d="M2 1h28v17H18v3h6v2H8v-2h6v-3H2z"/><path fill="#217457" d="M4 3h24v12H4z"/><path fill="#8dfcbd" d="M4 12h7V9h6v2h11v4H4z"/><path fill="#ffc352" d="M19 5h6v3h-5v5h-1z"/></svg>
           PC<small>Keyboard / Mouse</small></button>
-        <button id="mobile"><svg viewBox="0 0 32 24" aria-hidden="true"><path fill="#fff5dc" d="M10 0h12v24H10z"/><path fill="#217457" d="M11 2h10v18H11z"/><path fill="#8dfcbd" d="M11 14h4v-2h6v8H11z"/><path fill="#ffc352" d="M16 7h4v3h-3v5h-1zM1 9V4h5V2l4 3-4 3V6H3v3zM31 15v5h-5v2l-4-3 4-3v2h3v-3z"/><path fill="#052b24" d="M15 21h2v2h-2z"/></svg>
-          Mobile<small>Touch / Auto rotate</small></button>
+        <button id="mobile"><svg id="phoneIcon" viewBox="0 0 32 24" aria-hidden="true"><path fill="#fff5dc" d="M10 0h12v24H10z"/><path fill="#217457" d="M11 2h10v18H11z"/><path fill="#8dfcbd" d="M11 14h4v-2h6v8H11z"/><path fill="#ffc352" d="M16 7h4v3h-3v5h-1z"/><path fill="#052b24" d="M15 21h2v2h-2z"/></svg>
+          Mobile<small>Touch / Portrait</small></button>
       </div>
     </div>
   </section>
@@ -732,6 +747,12 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
       <div class="rail" id="right"></div>
     </div>
   </main>
+  <dialog id="turnPhone" aria-labelledby="turnTitle">
+    <svg viewBox="0 0 32 24" shape-rendering="crispEdges" aria-hidden="true"><use href="#phoneIcon"/></svg>
+    <h2 id="turnTitle">Turn your device upright</h2>
+    <p>Mobile plays in portrait only</p>
+    <button id="turnDisplay">Change display</button>
+  </dialog>
   <dialog id="help" aria-labelledby="helpTitle">
     <h2 id="helpTitle">Full screen</h2>
     <p id="helpText"></p>
@@ -1161,6 +1182,31 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
   resize();
 }
 
+function setupMobileOrientation(){
+  const play=document.getElementById("play"), prompt=document.getElementById("turnPhone");
+  document.getElementById("controls").classList.add("vertical");
+  document.getElementById("turnDisplay").onclick=changeDisplay;
+  prompt.addEventListener("cancel",event=>event.preventDefault());
+  function check(){
+    if(!play.clientWidth || !play.clientHeight)return;
+    const sideways=play.clientWidth>play.clientHeight;
+    if(sideways && !prompt.open)prompt.showModal();
+    if(!sideways && prompt.open)prompt.close();
+  }
+  new ResizeObserver(check).observe(play);
+  check();
+
+  // Some browsers grant the lock only after entering fullscreen.
+  async function lock(){
+    try {await screen.orientation?.lock?.("portrait")} catch {}
+  }
+  lock();
+  for(const event of ["fullscreenchange","webkitfullscreenchange"])
+    document.addEventListener(event,()=>{
+      if(document.fullscreenElement || document.webkitFullscreenElement)lock();
+    });
+}
+
 function setupTouch(player) {
 
   const el=id=>document.getElementById(id), root=document.documentElement;
@@ -1198,7 +1244,7 @@ function setupTouch(player) {
   for(const event of ["blur","pagehide","resize","orientationchange"])window.addEventListener(event,release);
   document.addEventListener("visibilitychange",release);
   function press(key) {
-    if(el("play").inert || !el("party").hidden || el("help").open)return;
+    if(el("turnPhone").open || el("play").inert || !el("party").hidden || el("help").open)return;
     if(key==="display"){changeDisplay();return;}
     if(key==="full"){expand();return;}
     if(key==="tools"){tools=!tools;draw();return;}
@@ -1340,9 +1386,9 @@ function setupTouch(player) {
   phone.observe();
 }
 
-// Landscape keeps the desktop pixel camera. Portrait supplies its own canvas.
+// Touch HUD and swipe input for the portrait course.
 function setupCourseView(controls,send) {
-  const el=id=>document.getElementById(id), stage=el("stage"), canvas=el("unity-canvas");
+  const el=id=>document.getElementById(id);
   const swipe=el("swipe"), trail=el("trail"), dial=el("spinDial");
   const put=(id,text)=>{
     const node=el(id);
@@ -1350,44 +1396,9 @@ function setupCourseView(controls,send) {
     if(id==="context" || id==="detail")node.style.setProperty("--chars",Math.max(1,text.length));
     if(id==="holeName")node.style.setProperty("--word",Math.max(1,...text.split(" ").map(word=>word.length)));
   };
-  let onCourse=false,panel="",state=[],frame="",values=[];
-  let tracking=false;
-  function fit(){
-    if(!onCourse)return;
-    if(controls.classList.contains("vertical")){
-      // Always send landscape bounds again after a turn through portrait.
-      frame="";
-      for(const name of ["width","height","top","left"])canvas.style.removeProperty(name);
-      return;
-    }
-    const w=stage.clientWidth,h=stage.clientHeight;
-    if(!w || !h)return;
-    // Preserve the head, club, ball and swing arc even in very tall or
-    // panoramic windows. Shift the address view slightly toward the player.
-    // When the ball takes over the frame, the golfer and meter no longer
-    // constrain the crop. Unity also uses this rectangle for its chase and cup shots.
-    const scale=Math.min(Math.max(w/480,h/270),w/(tracking?100:180),h/(tracking?126:178));
-    const width=Math.min(480,Math.round(w/scale)),height=Math.min(270,Math.round(h/scale));
-    const follow=tracking;
-    const x=Math.round((480-width)/2-(follow?0:Math.min(20,(480-width)/8)));
-    const y=Math.round((270-height)*(tracking ? .42 : .52));
-    const gutter=Math.floor((w-480*scale)/2);
-    controls.classList.toggle("wide",!tracking && gutter>=82);
-    controls.style.setProperty("--gutter",Math.max(0,gutter)+"px");
-    const next=["frame",x,y,width,height].join(":");
-    if(frame!==next){frame=next;send(next)}
-    const view=canvas.style;
-    view.width=480*scale+"px";view.height=270*scale+"px";
-    view.left=(w- (width+2*x)*scale)/2+"px";
-    view.top=(height===270?0:(h- (height+2*y)*scale)/2)+"px";
-  }
-  new ResizeObserver(fit).observe(stage);
-
+  let onCourse=false,panel="",state=[],values=[];
   function setTracking(follow){
-    if(tracking===follow)return;
-    tracking=follow;
-    controls.classList.toggle("tracking",tracking);
-    if(onCourse)fit();
+    controls.classList.toggle("tracking",follow);
   }
   function render(){
     if(!onCourse || !values.length)return;
@@ -1395,7 +1406,7 @@ function setupCourseView(controls,send) {
     const yards=n=>(n/10).toFixed(n<1000?1:0)+" yd";
     put("holeNo",par==="-"?"P":state[12].padStart(2,"0"));
     put("holeName",name);
-    put("shotNo",(par==="-"?"":"Par "+par+(controls.classList.contains("vertical")?"  ":" / "))+"Shot "+shot);
+    put("shotNo",(par==="-"?"":"Par "+par+"  ")+"Shot "+shot);
     put("score",score);
     put("air",slope?"Slope "+slope:wind+" mph");
     const arrow=el("breeze").firstElementChild;
@@ -1405,11 +1416,10 @@ function setupCourseView(controls,send) {
     put("pinYards",yards(distance));
     if(panel==="ready"){
       const aim=Number(state[11])/10;
-      const vertical=controls.classList.contains("vertical");
-      const direction=aim?(vertical?" / Aim ":"\nAim ")+(aim>0?"+":"")+aim.toFixed(1)+"°":"";
+      const direction=aim?" / Aim "+(aim>0?"+":"")+aim.toFixed(1)+"°":"";
       put("context",lie+" / "+yards(travel)+direction);
       const club=state[9]==="True"?"Putter":state[1];
-      put("detail",!vertical && club.length>18?club.replace(" / ","\n"):club);
+      put("detail",club);
     }else if(panel==="spin"){
       const n=Math.hypot(sx,sy)/100;
       const strength=Math.min(Math.round(n),+limit);
@@ -1487,15 +1497,7 @@ function setupCourseView(controls,send) {
       setTracking(onCourse && (panel==="spin" || panel==="follow" || (panel==="watch" && values[14]==="True")));
       dial.hidden=!onCourse || panel!=="spin";
       if(dial.hidden)cancel();
-      if(!onCourse){
-        controls.classList.remove('wide');
-        if(frame){
-          for(const name of ["width","height","top","left"])canvas.style.removeProperty(name);
-          frame="";values=[];
-        }
-        return;
-      }
-      fit();render();
+      render();
     },
     update(data){
       values=data.split("|");
@@ -1506,13 +1508,13 @@ function setupCourseView(controls,send) {
 }
 
 // Mobile follows the space left by browser chrome, safe areas and the party bar.
-// Unity owns the round throughout. Changing orientation only changes its view.
+// Unity owns the round throughout. Keep the upright camera even behind the rotation prompt.
 function setupPhone(controls,send,press){
   const el=id=>document.getElementById(id), play=el('play'), menu=el('phoneMenu');
   const layers=[el('upright'),...Array.from({length:3},()=>document.createElement('canvas'))];
   layers[5]=el('miniArt'); // Independent of portrait and landscape camera framing.
   const contexts=layers.map(c=>c.getContext('2d')), images=[];
-  let view='', active=false, state=[], model=null;
+  let view='', state=[], model=null;
   const golfer=document.createElement("span");
   golfer.id="playerBadge";controls.append(golfer);
   let spot=['0','0',''];
@@ -1524,20 +1526,23 @@ function setupPhone(controls,send,press){
     menu.querySelector('.forecast').textContent=forecast || '';
   }
   function resize(){
-    const w=play.clientWidth,h=play.clientHeight;
+    let w=play.clientWidth,h=play.clientHeight;
     if(!w || !h)return;
-    active=h>=w;
-    controls.classList.toggle('vertical',active);
+    if(w>h){
+      // Don't leave a running meter hidden underneath the prompt.
+      if(state[0]==="power" || state[0]==="timing")send(state[0]+":back");
+      if(view)return;
+      [w,h]=[h,w]; // Initial load while sideways.
+    }
     const height=Math.max(316,Math.min(576,Math.round(232*h/w)));
     const width=Math.max(180,Math.min(340,Math.round(height*w/h)));
-    const next=active?'view:'+width+':'+height:'view:0:0';
+    const next='view:'+width+':'+height;
     if(view===next)return;
     view=next;model=null;
     menu.replaceChildren();
     send(view);
   }
   window.northwoodsFrame=(bytes,w,h,layer)=>{
-    if(!active && layer!==5)return;
     if(layer===0 || layer===4){
       controls.classList.toggle("cutaway",layer===4);
       layer=0;
@@ -1560,7 +1565,7 @@ function setupPhone(controls,send,press){
     b.type='button'; b.dataset.action=key;b.onclick=()=>press(key);return b;
   }
   function render(){
-    if(!active || state[14]==='True' || model?.panel!==state[0])return;
+    if(state[14]==='True' || model?.panel!==state[0])return;
     const m=model, [panel,label,count,seat,locked,music,online]=state;
     const last=menu.dataset.screen, oldScroll=menu.querySelector('.pages')?.scrollTop || 0;
     menu.dataset.screen=panel;
@@ -1751,6 +1756,7 @@ function setupPhone(controls,send,press){
       mobileMode=mobile;
       document.getElementById("device").hidden=true;
       document.getElementById("play").inert=false;
+      if(mobile)setupMobileOrientation();
       loading.hidden=false;
       try {sessionStorage.setItem('northwoods-controls',mobile?'mobile':'pc')} catch {}
       document.body.appendChild(loader);
