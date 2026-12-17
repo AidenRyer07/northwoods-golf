@@ -296,8 +296,7 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
   .touch #party #copy {width:108px;font-size:12px;padding:4px 6px}
 }
 
-/* Use the turf as the background during play. Pop-up menus retain the
-   full, uncut 16:9 canvas and the original large navigation targets. */
+/* Mobile course, touch controls and ball-flight overlay. */
 #signs,#swipe {display:none}
 .touch #controls.course {
   display:block;position:relative;overflow:hidden;padding:0;isolation:isolate;
@@ -377,32 +376,6 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
   #signs>div {min-height:26px;padding:4px 6px}
   #holeNo {padding-block:7px}
 }
-/* A short browser window can leave just enough room outside the
-   camera to dock the buttons without covering the bottom of the map. */
-@container game (min-aspect-ratio: 5/2) {
-  .touch #controls.course.wide .rail {
-    width:calc(var(--gutter) - 2 * var(--pad));grid-template-columns:1fr;
-    align-content:end;bottom:max(var(--pad),(100cqh - 4 * var(--button) - 3 * var(--between))/2)
-  }
-  .course.wide #right button:last-child:nth-child(odd) {grid-column:auto}
-  .course.wide #signs {left:calc(var(--gutter) + var(--pad));right:calc(var(--gutter) + var(--pad))}
-  .touch #controls.course.wide:is([data-panel=ready],[data-panel=tools]) #readout {
-    right:calc(var(--gutter) + var(--pad));bottom:var(--pad);
-    width:min(19cqw,145px);font-size:11px
-  }
-}
-@container game (max-height:247px) and (min-aspect-ratio: 3/2) {
-  #controls.course #holeNo {padding-block:5px}
-  #controls.course #holeName {font-size:11px}
-  #controls.course #shotNo {font-size:10px}
-  #controls.course #signs>div {min-height:24px;padding-block:2px}
-  #controls.course #signs #holeSign {padding-block:0}
-  .touch #controls.course:not(.wide)[data-panel=ready] #left:has(:nth-child(4)) {
-    grid-template-columns:repeat(3,clamp(53px,9cqw,70px));gap:2px
-  }
-  .touch #controls.course:not(.wide)[data-panel=ready] #left:has(:nth-child(4)) button:first-child {grid-column:3}
-  .touch #controls.course:not(.wide)[data-panel=ready] #left button {font-size:10px}
-}
 @container game (max-aspect-ratio: 1/1){
   .touch #controls.course {
     --pad:clamp(4px,1.5cqw,10px);--button:clamp(44px,7.4cqh,76px);
@@ -428,20 +401,12 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
   .touch #controls.course:is([data-panel=power],[data-panel=timing]) #readout {
     height:calc(var(--status) + var(--button));bottom:calc(var(--pad) + var(--button) + var(--between));gap:5px
   }
-  .touch #controls.course:is([data-panel=power],[data-panel=timing]) #left {
-    bottom:var(--pad);width:calc(48% - var(--pad));grid-template-columns:1fr
-  }
-  .touch #controls.course:is([data-panel=power],[data-panel=timing]) #left button {max-width:100%}
-  .touch #controls.course:is([data-panel=power],[data-panel=timing]) #right {pointer-events:none}
-  .touch #controls.course:is([data-panel=power],[data-panel=timing]) #right button {pointer-events:auto}
   .touch #controls.course:is([data-panel=power],[data-panel=timing]) #detail {font-size:1.7em}
   .touch #controls.course #gauge {width:92%;height:clamp(16px,3cqh,29px)}
   .touch #controls.course:is([data-panel=swing],[data-panel=watch]) #readout {
     height:calc(var(--status) + var(--button));bottom:calc(var(--pad) + var(--button) + var(--between))
   }
   .course #signs {font-size:clamp(12px,3.3cqw,19px)}
-  .touch #controls.course[data-panel=ready] #left:has(:only-child) {grid-template-columns:100%}
-  .touch #controls.course[data-panel=ready] #left:has(:nth-child(2):last-child) {grid-template-columns:1fr 1fr}
   .touch #controls.course[data-panel=ready] #left button {max-width:none}
   #controls.course #spinDial i:after {width:9px;height:9px}
   #signs>div {padding:5px 6px;gap:4px}
@@ -455,6 +420,99 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
   #signs #shotNo {max-width:86px;font-size:10px;white-space:nowrap}
   #pinYards {font-size:1em}
   #signs>div {padding-inline:4px}
+}
+
+/* The playable surface has two equal aim targets. Controls and the live
+   map are siblings above these targets, so one tap can only do one job. */
+#aimKeys,#mini {display:none}
+.course #stage canvas {pointer-events:none}
+.course[data-panel=ready] #aimKeys {display:flex;position:absolute;inset:0 0 var(--button)}
+#aimKeys button {
+  width:50%;padding:0;position:relative;background:transparent;touch-action:none;
+  -webkit-tap-highlight-color:transparent;font-size:0;color:var(--cream)
+}
+#aimKeys button:before {
+  content:"";position:absolute;top:54%;left:var(--pad);width:28px;height:40px;
+  transform:translateY(-50%);background:#032923ac;clip-path:var(--cut);
+  box-shadow:inset 0 2px #91ebb078,inset 0 -2px #032923
+}
+#aimKeys button:after {
+  content:"";position:absolute;top:54%;left:calc(var(--pad) + 7px);width:12px;height:20px;
+  transform:translateY(-50%);background:var(--cream);
+  clip-path:polygon(0 40%,25% 40%,25% 25%,50% 25%,50% 10%,75% 10%,75% 0,100% 0,100% 30%,75% 30%,75% 40%,50% 40%,50% 60%,75% 60%,75% 70%,100% 70%,100% 100%,75% 100%,75% 90%,50% 90%,50% 75%,25% 75%,25% 60%,0 60%)
+}
+#aimKeys button:last-child {transform:scaleX(-1)}
+#aimKeys button:active:before {background:var(--gold)}
+#aimKeys button:active:after {background:var(--ink)}
+.course #mini {
+  display:block;position:absolute;left:var(--pad);top:calc(var(--pad) + 45px);
+  background:transparent;padding:0;touch-action:manipulation;opacity:1;
+  width:min(16cqw,30cqh,170px);height:auto;filter:drop-shadow(0 2px var(--ink))
+}
+.course #miniArt {position:static;width:100%;height:auto;aspect-ratio:63/107}
+#mini:enabled:active {filter:brightness(1.2)}
+/* All three presses share the same edge-to-edge thumb target. */
+.touch #controls.course:is([data-panel=ready],[data-panel=power],[data-panel=timing]) #right {
+  inset:auto 0 0;width:100%;grid-template-columns:1fr;pointer-events:auto
+}
+.touch #controls.course #right button[data-action=go]:only-child {
+  grid-column:1/-1;max-width:none;font-size:clamp(17px,3cqh,25px);letter-spacing:.06em;
+  background:var(--gold);clip-path:none
+}
+.touch #controls.course[data-panel=timing] #right button[data-action=go] {
+  background:var(--mint);box-shadow:inset 0 3px #dbffea,inset 0 -5px #2f9876
+}
+.touch #controls.course:is([data-panel=power],[data-panel=timing],[data-panel=swing]) #left {
+  left:auto;right:var(--pad);bottom:calc(var(--button) + var(--pad));
+  width:clamp(80px,15cqw,130px);grid-template-columns:1fr
+}
+@container game (aspect-ratio > 1/1){
+  .touch #controls.course:is([data-panel=ready],[data-panel=power],[data-panel=timing],[data-panel=swing]) {--dock:var(--button)}
+  #aimKeys button:before,#aimKeys button:after {top:42%;left:min(18cqw,190px)}
+  #aimKeys button:after {left:calc(min(18cqw,190px) + 7px)}
+  .touch #controls.course[data-panel=ready] #left {
+    left:auto;right:var(--pad);bottom:calc(var(--button) + var(--pad));
+    grid-template-columns:repeat(3,clamp(57px,8.4cqw,95px))
+  }
+  .course[data-panel=ready] #left button:last-child:nth-child(5) {grid-column:span 2}
+  .touch #controls.course[data-panel=ready] #readout {
+    bottom:calc(3 * var(--button) + 2 * var(--between) + var(--pad));
+    width:clamp(158px,21cqw,240px);right:calc(var(--pad) + 34px)
+  }
+  .course[data-panel=tools] #mini {display:none}
+}
+@container game (aspect-ratio > 1/1) and (max-height:300px){
+  #controls.course #holeNo {padding-block:5px}
+  #controls.course #holeName {font-size:11px}
+  #controls.course #shotNo {font-size:10px}
+  #controls.course #signs>div {min-height:24px;padding-block:2px}
+  #controls.course #signs #holeSign {padding-block:0}
+  .course #mini {top:36px;width:min(16cqw,calc((100cqh - 84px) * .56))}
+  .touch #controls.course[data-panel=ready] #readout {
+    right:auto;left:calc(min(16cqw,calc((100cqh - 84px) * .56)) + 12px);
+    bottom:calc(var(--button) + var(--pad));width:min(22cqw,164px);font-size:10px
+  }
+  #aimKeys button:before,#aimKeys button:after {top:clamp(44px,100% - 120px,40%);left:22cqw}
+  #aimKeys button:after {left:calc(22cqw + 7px)}
+  .touch #controls.course[data-panel=ready] #left button {font-size:10px}
+}
+@container game (max-aspect-ratio: 1/1){
+  .course #mini {top:max(52px,8cqh);right:var(--pad);left:auto;width:min(27cqw,18cqh,192px)}
+  .touch #controls.course[data-panel=ready] #left {grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+  .touch #controls.course[data-panel=ready] #left button {font-size:clamp(10px,2.95cqw,17px)}
+  .touch #controls.course:is([data-panel=power],[data-panel=timing],[data-panel=swing]) #left {
+    left:var(--pad);right:auto;bottom:auto;top:max(85px,12cqh);width:clamp(78px,24cqw,132px);
+    grid-auto-rows:clamp(44px,5.5cqh,58px)
+  }
+}
+
+@container game (max-height:217px) {
+  #aimKeys button:before {height:20px}
+  #aimKeys button:after {height:14px}
+}
+@container game (max-aspect-ratio:1/1) and (max-height:535px){
+  .touch #controls.vertical.course[data-panel=ready] #readout {height:30px;flex-direction:row;font-size:10px;gap:10px}
+  .course #mini {width:min(26cqw,16.5cqh)}
 }
 
 /* In flight the entire field accepts swipes, including under the HUD.
@@ -537,9 +595,7 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
 .touch #controls.vertical.course .rail:empty {display:none}
 .touch #controls.vertical.course .rail button {background:#052f2bf5}
 .touch #controls.vertical.course .rail button[data-action=go] {background:var(--gold)}
-.touch #controls.vertical.course #right button[data-action=go]:only-child {grid-column:4}
 .touch #controls.vertical.course #left button[data-action=back]:only-child {grid-column:1/-1}
-.touch #controls.vertical.course[data-panel=swing] #left {bottom:var(--pad);width:36%;grid-template-columns:1fr}
 .touch #controls.vertical:not(.course) :is(#brand,#readout,.rail) {display:none}
 .touch #controls.vertical:not(.course) #phoneMenu {
   display:grid;position:absolute;inset:0;grid-template-rows:auto minmax(0,1fr) auto;
@@ -645,6 +701,8 @@ canvas {width:min(100cqw,177.7777778cqh);height:min(56.25cqw,100cqh)}
           <i id="trail" hidden></i>
         </div>
       </div>
+      <div id="aimKeys" role="group" aria-label="Tap or hold to aim"></div>
+      <button id="mini" type="button" aria-label="Open hole book" hidden><canvas id="miniArt" width="63" height="107"></canvas></button>
       <section id="phoneMenu"></section>
       <div id="signs">
         <div id="holeSign"><b id="holeNo"></b><div><strong id="holeName"></strong><span id="shotNo"></span></div></div>
@@ -1138,7 +1196,7 @@ function setupTouch(player) {
     if(key==="full"){expand();return;}
     if(key==="tools"){tools=!tools;draw();return;}
     if(key==="tips"){
-      help("Swing guide","Hold Aim to line up. Tap Swing, then Power at your desired strength. Tap Strike in the green zone. Swipe on the course in flight. Up adds topspin, down adds backspin. Swipe at an angle to mix in sidespin. More opens the map and menu.");
+      help("Swing guide","Tap either side of the course to aim. Hold to keep turning. Center faces the pin. Tap the bottom bar for Swing, then Power at your desired strength. Tap Strike in the green zone. Swipe on the course in flight. Up adds topspin, down adds backspin. Swipe at an angle to mix in sidespin. More opens the map and menu.");
       return;
     }
     send(state[0]+":"+key);
@@ -1168,7 +1226,7 @@ function setupTouch(player) {
             press(key);
             if(!hold)return;
             function step(){
-              if(!b.isConnected || state[0]!==phase || !b.hasPointerCapture(e.pointerId))return;
+              if(!b.isConnected || state[0]!==phase || !b.hasPointerCapture(e.pointerId) || (id==="aimKeys" && tools))return;
               press(key);
               repeat=setTimeout(step,phase==="ready"?38:phase==="contact"?85:160);
             }
@@ -1183,6 +1241,9 @@ function setupTouch(player) {
     }
     while(box.children.length>list.length)box.lastChild.remove();
   }
+  rail("aimKeys",[["left","Aim left"],["right","Aim right"]]);
+  const mini=el("mini");
+  mini.onclick=()=>{if(controls.dataset.panel==="ready")press("book")};
   const yes=x=>x==="True";
   function draw() {
     if(!state.length)return;
@@ -1211,8 +1272,8 @@ function setupTouch(player) {
         left=[full];right=[tips,back];break;
       case "ready":
         context=(yes(practice)?"Practice":"Hole "+hole)+" / Aim "+(angle>0?"+":"")+(angle/10).toFixed(1)+"°";
-        left=[!yes(practice)&&["bag","Clubs"],!yes(putt)&&["shot","Shot"],!yes(putt)&&["contact","Contact"],["tools","More"]];
-        right=[["left","Aim <"],["right","Aim >"],["center","Center"],["go",yes(putt)?"Putt":"Swing"]];break;
+        left=[!yes(practice)&&["bag","Clubs"],!yes(putt)&&["shot","Shot"],!yes(putt)&&["contact","Contact"],["center","Center"],["tools","More"]];
+        right=[["go",yes(putt)?"Putt":"Swing"]];break;
       case "tools":
         context=yes(practice)?"Practice":"Hole "+hole;detail="Course options";
         left=[full,!yes(practice)&&["map",yes(map)?"Map on":"Map off"],!yes(practice)&&["book","Book"]];
@@ -1237,6 +1298,8 @@ function setupTouch(player) {
         left=panel==="follow"?[]:[full];break;
     }
     controls.dataset.panel=panelName;
+    mini.hidden=!yes(map) || yes(putt) || yes(practice) || !["ready","power","timing","tools"].includes(panelName);
+    mini.disabled=panelName!=="ready";
     controls.classList.toggle("playing",["ready","power","timing","swing","spin","follow","watch","tools","contact","bag"].includes(panelName));
     el("context").textContent=context;
     el("detail").textContent=detail;
@@ -1432,6 +1495,7 @@ function setupCourseView(controls,send) {
 function setupPhone(controls,send,press){
   const el=id=>document.getElementById(id), play=el('play'), menu=el('phoneMenu');
   const layers=[el('upright'),...Array.from({length:3},()=>document.createElement('canvas'))];
+  layers[5]=el('miniArt'); // Independent of portrait and landscape camera framing.
   const contexts=layers.map(c=>c.getContext('2d')), images=[];
   let view='', active=false, state=[], model=null;
   const golfer=document.createElement("span");
@@ -1458,7 +1522,7 @@ function setupPhone(controls,send,press){
     send(view);
   }
   window.northwoodsFrame=(bytes,w,h,layer)=>{
-    if(!active)return;
+    if(!active && layer!==5)return;
     if(layer===0 || layer===4){
       controls.classList.toggle("cutaway",layer===4);
       layer=0;
@@ -1469,14 +1533,6 @@ function setupPhone(controls,send,press){
     }
     images[layer].data.set(bytes);
     ctx.putImageData(images[layer],0,0);
-  };
-  layers[0].onpointerdown=e=>{
-    if(e.button!==0 || !['ready','power','timing'].includes(controls.dataset.panel))return;
-    e.preventDefault();
-    const r=layers[0].getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
-    if(state[0]==='ready' && state[10]==='True' && state[8]!=='True' && state[9]!=='True' &&
-       x>1-47/layers[0].width && y>=.125 && y<.125+81/layers[0].height)press('book');
-    else press('go');
   };
   const node=(parent,tag,cls,label)=>{
     const n=document.createElement(tag);
@@ -1593,9 +1649,9 @@ function setupPhone(controls,send,press){
         note(m.note,'perk');back();break;
       case 'guide':
         for(const [s,t] of [
-          ['Line up','Hold Aim to turn. Center faces the pin. Clubs shows carry from your lie.'],
+          ['Line up','Tap the left or right side of the course to aim. Hold to turn. Center faces the pin. Clubs shows carry from your lie.'],
           ['Shape the shot','Shot cycles available shots. Contact sets the strike point on the ball.'],
-          ['Three taps','Tap Swing to start, Power to set strength, then Strike as the bar returns to green. Cancel before impact to reset.'],
+          ['Three taps','Use the bottom bar. Tap Swing to start, Power to set strength, then Strike as the meter returns to green. Cancel before impact to reset.'],
           ['In flight','Swipe up for topspin, down for backspin or sideways to curve. Combine directions with diagonal swipes.'],
           ['On the green','White dots move downhill. Aim against the break and tap Putt to start.'],
           ['Course tools','Tap the map for the hole book. Open More for the menu and full screen.']
@@ -1649,12 +1705,12 @@ function setupPhone(controls,send,press){
     fitWindow();
     canvas.oncontextmenu = event => event.preventDefault();
     const loader = document.createElement("script");
-    loader.src = "Build/0416c1be4cb697bee55a70dc894db299.loader.js";
+    loader.src = "Build/785bf13cfbbff4f316f8f344cd9b55f4.loader.js";
     loader.onerror = fail;
     loader.onload = async () => {
       try {
         const player = await createUnityInstance(canvas, {
-          ...{"dataUrl":"Build/0b0c06bc70af61567178dbc6dbf8f939.data.unityweb","frameworkUrl":"Build/f1b90d6e862d57f2e1cdf4ef493c0acb.framework.js.unityweb","codeUrl":"Build/dd39c66fe6ba23a37c2279111030230f.wasm.unityweb"}, companyName:"Northwoods", productName:"Northwoods Golf",
+          ...{"dataUrl":"Build/20e4a2d5bcfa49d60009ccb2fc32fa5c.data.unityweb","frameworkUrl":"Build/f1b90d6e862d57f2e1cdf4ef493c0acb.framework.js.unityweb","codeUrl":"Build/89fa1b45b99d11f4e4f20fbd96548833.wasm.unityweb"}, companyName:"Northwoods", productName:"Northwoods Golf",
           productVersion:"1.0", streamingAssetsUrl:"StreamingAssets",
           matchWebGLToCanvasSize:false, autoSyncPersistentDataPath:true
         }, fraction => {
